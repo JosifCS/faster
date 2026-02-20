@@ -41,7 +41,7 @@ export function LibraryPageTitleDialog({
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <PageTitle title={t("title")}>
         <DialogTrigger asChild>
-          <Button variant="outline">{t("add")}</Button>
+          <Button>{t("add")}</Button>
         </DialogTrigger>
       </PageTitle>
 
@@ -52,7 +52,9 @@ export function LibraryPageTitleDialog({
 
         <div className="space-y-4">
           <label className="block space-y-2">
-            <span className="text-sm text-foreground/80">{t("dialogName")}</span>
+            <span className="text-sm text-foreground/80">
+              {t("dialogName")}
+            </span>
             <input
               value={newTitle}
               onChange={(event) => setNewTitle(event.target.value)}
@@ -60,7 +62,9 @@ export function LibraryPageTitleDialog({
             />
           </label>
           <label className="block space-y-2">
-            <span className="text-sm text-foreground/80">{t("dialogContent")}</span>
+            <span className="text-sm text-foreground/80">
+              {t("dialogContent")}
+            </span>
             <textarea
               value={newContent}
               onChange={(event) => setNewContent(event.target.value)}

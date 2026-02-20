@@ -40,11 +40,11 @@ export function LibraryTextList({ records, onDelete }: LibraryTextListProps) {
           key={record.id}
           role="button"
           tabIndex={0}
-          onClick={() => router.push(`/${record.id}/read`)}
+          onClick={() => router.push(`/${record.id}`)}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
-              router.push(`/${record.id}/read`);
+              router.push(`/${record.id}`);
             }
           }}
           className="relative cursor-pointer rounded-2xl border border-foreground/15 bg-background/50 p-4 pr-14 transition hover:bg-background/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"

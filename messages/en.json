@@ -23,6 +23,22 @@
     "progress": "Read",
     "delete": "Delete"
   },
+  "ReadDetailPage": {
+    "notFoundTitle": "Text not found",
+    "backToLibrary": "Back to library",
+    "progress": "Read",
+    "cta": {
+      "start": "Start reading",
+      "continue": "Continue reading",
+      "reread": "Read again"
+    }
+  },
+  "ReadPage": {
+    "title": "Reading: {title}",
+    "documentId": "Document ID",
+    "backToLibrary": "Back to library",
+    "notFoundTitle": "Text not found"
+  },
   "AboutPage": {
     "title": "About",
     "description": "Rapid Serial Visual Presentation (RSVP) is a reading method where words are shown one after another in the same position. This reduces eye movement across lines and helps users read more smoothly and faster.",

@@ -15,9 +15,7 @@ function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-export function LibraryPageContent({
-  data,
-}: LibraryPageContentProps) {
+export function LibraryPageContent({ data }: LibraryPageContentProps) {
   const [records, setRecords] = useState<LocalTextRecord[]>(data);
 
   useEffect(() => {
@@ -43,10 +41,7 @@ export function LibraryPageContent({
     <div className="space-y-4">
       <LibraryPageTitleDialog onCreate={handleCreate} />
 
-      <LibraryTextList
-        records={records}
-        onDelete={handleDelete}
-      />
+      <LibraryTextList records={records} onDelete={handleDelete} />
     </div>
   );
 }
