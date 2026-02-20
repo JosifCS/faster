@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Dialog,
   DialogClose,
@@ -13,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { PageTitle } from "@/components/page-title";
+import { Add01Icon } from "@hugeicons/core-free-icons";
 
 type LibraryPageTitleDialogProps = {
   onCreate: (payload: { title: string; content: string }) => void;
@@ -41,7 +43,12 @@ export function LibraryPageTitleDialog({
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <PageTitle title={t("title")}>
         <DialogTrigger asChild>
-          <Button>{t("add")}</Button>
+          <Button>
+            <span className="inline-flex items-center gap-2">
+              <HugeiconsIcon icon={Add01Icon} strokeWidth={3} />
+              {t("add")}
+            </span>
+          </Button>
         </DialogTrigger>
       </PageTitle>
 
