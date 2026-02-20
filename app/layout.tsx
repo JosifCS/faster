@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { DM_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -17,13 +18,15 @@ export const metadata: Metadata = {
   description: "Rychlost, se kterou to jeste nikdo nezkusil.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = (await headers()).get("x-next-intl-locale") ?? "cs";
+
   return (
-    <html lang="cs" className={`${dmSans.variable} dark`}>
+    <html lang={locale} className={`${dmSans.variable} dark`}>
       <body className={`${geistMono.variable} antialiased`}>{children}</body>
     </html>
   );
