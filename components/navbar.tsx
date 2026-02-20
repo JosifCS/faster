@@ -6,12 +6,16 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   NavigationMenu,
   NavigationMenuList,
-  NavigationMenuTrigger,
-  NavigationMenuContent,
   NavigationMenuLink,
   navigationMenuTriggerStyle,
   NavigationMenuItem,
 } from "@/components/ui/navigation-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -36,7 +40,7 @@ export function Navbar() {
       </Link>
 
       {/* Navigation */}
-      <NavigationMenu viewport={false}>
+      <NavigationMenu>
         <NavigationMenuList>
           {navLinks.map((link) => (
             <NavigationMenuItem key={link.href}>
@@ -50,26 +54,29 @@ export function Navbar() {
           ))}
 
           <NavigationMenuItem>
-            <NavigationMenuTrigger className="bg-transparent">
-              {t(`Navbar.language.${locale}`) ?? locale.toUpperCase()}
-            </NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <ul>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(navigationMenuTriggerStyle(), "bg-transparent")}
+              >
+                {t(`Navbar.language.${locale}`) ?? locale.toUpperCase()}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
                 {routing.locales.map((availableLocale) => (
-                  <li key={availableLocale}>
-                    <NavigationMenuLink
-                      asChild
-                      active={availableLocale === locale}
-                    >
-                      <Link href={pathname} locale={availableLocale}>
-                        {t(`Navbar.language.${availableLocale}`) ??
-                          availableLocale.toUpperCase()}
-                      </Link>
-                    </NavigationMenuLink>
-                  </li>
+                  <DropdownMenuItem
+                    key={availableLocale}
+                    asChild
+                    className={cn(
+                      availableLocale === locale ? "bg-muted/50" : undefined,
+                    )}
+                  >
+                    <Link href={pathname} locale={availableLocale}>
+                      {t(`Navbar.language.${availableLocale}`) ??
+                        availableLocale.toUpperCase()}
+                    </Link>
+                  </DropdownMenuItem>
                 ))}
-              </ul>
-            </NavigationMenuContent>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
