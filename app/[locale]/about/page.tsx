@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/navbar";
+import { WordDisplay } from "@/components/word-display";
 import { getTranslations } from "next-intl/server";
 
 type LocalePageProps = {
@@ -8,6 +9,12 @@ type LocalePageProps = {
 export default async function AboutPage({ params }: LocalePageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "AboutPage" });
+  const description = t("description");
+  const storage = t("storage");
+  const aboutWords = `${description} ${storage}`
+    .split(/\s+/)
+    .map((word) => word.replace(/[.,!?;:()]/g, ""))
+    .filter(Boolean);
 
   return (
     <div className="animated-bg min-h-screen">
@@ -18,11 +25,19 @@ export default async function AboutPage({ params }: LocalePageProps) {
             {t("title")}
           </h1>
           <p className="text-base leading-relaxed text-foreground/90 md:text-lg">
-            {t("description")}
+            {description}
           </p>
           <p className="text-base leading-relaxed text-foreground/90 md:text-lg">
-            {t("storage")}
+            {storage}
           </p>
+          <div className="pt-2">
+            <WordDisplay
+              words={aboutWords}
+              size="small"
+              interval={700}
+              language={locale === "cs" ? "cs" : "default"}
+            />
+          </div>
         </section>
       </main>
     </div>
