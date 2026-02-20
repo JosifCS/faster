@@ -8,8 +8,20 @@
   "HomePage": {
     "heroWords": ["faster", "rychlejší", "čtení", "vašich", "knih", "a", "textů"]
   },
-  "LibraryPage": {
-    "title": "Moje knihovna"
+  "LibraryPageTitleDialog": {
+    "title": "Moje knihovna",
+    "add": "Přidat nový text",
+    "dialogTitle": "Přidat nový text",
+    "dialogName": "Název",
+    "dialogContent": "Obsah",
+    "dialogCancel": "Zrušit",
+    "dialogSave": "Uložit"
+  },
+  "LibraryTextList": {
+    "empty": "Zatím nemáte uložené žádné texty.",
+    "words": "Počet slov",
+    "progress": "Přečteno",
+    "delete": "Smazat"
   },
   "AboutPage": {
     "title": "O projektu",

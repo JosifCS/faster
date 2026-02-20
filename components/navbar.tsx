@@ -24,7 +24,7 @@ export function Navbar() {
   const pathname = usePathname();
 
   const navLinks = [
-    { label: t("LibraryPage.title"), href: "/library" },
+    { label: t("LibraryPageTitleDialog.title"), href: "/library" },
     { label: t("AboutPage.title"), href: "/about" },
   ];
 

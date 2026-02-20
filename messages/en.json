@@ -8,8 +8,20 @@
   "HomePage": {
     "heroWords": ["faster", "quicker", "reading", "your", "books", "and", "texts"]
   },
-  "LibraryPage": {
-    "title": "My library"
+  "LibraryPageTitleDialog": {
+    "title": "My library",
+    "add": "Add new text",
+    "dialogTitle": "Add new text",
+    "dialogName": "Title",
+    "dialogContent": "Content",
+    "dialogCancel": "Cancel",
+    "dialogSave": "Save"
+  },
+  "LibraryTextList": {
+    "empty": "You do not have any saved texts yet.",
+    "words": "Word count",
+    "progress": "Read",
+    "delete": "Delete"
   },
   "AboutPage": {
     "title": "About",
