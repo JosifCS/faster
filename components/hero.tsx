@@ -5,12 +5,13 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(200,30,30,0.08)_0%,_transparent_70%)]" />
 
       <div className="relative z-10 flex flex-col items-center gap-6 px-4 text-center">
-        <h1 className="text-8xl font-bold tracking-tight sm:text-9xl md:text-[10rem] lg:text-[12rem]">
-          <span className="text-[#f0f0f0]">fast</span>
-          <span className="ml-2 text-[#e23636] sm:ml-3">r</span>
+        <h1 className="text-8xl font-bold tracking-tight text-foreground sm:text-9xl md:text-[10rem] lg:text-[12rem]">
+          fast
+          <span className="text-primary">e</span>
+          r
         </h1>
-        <p className="max-w-md text-base text-[#808080] sm:text-lg">
-          Rychlost, se kterou to jeste nikdo nezkusil.
+        <p className="max-w-md text-base text-muted-foreground sm:text-lg">
+          {"Rychlost, se kterou to jeste nikdo nezkusil."}
         </p>
       </div>
 
