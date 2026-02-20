@@ -1,5 +1,13 @@
-import { ComponentExample } from "@/components/component-example";
+import { Navbar } from "@/components/navbar";
+import { Hero } from "@/components/hero";
 
 export default function Page() {
-return <ComponentExample />;
+  return (
+    <div className="animated-bg min-h-screen">
+      <Navbar />
+      <main>
+        <Hero />
+      </main>
+    </div>
+  );
 }
