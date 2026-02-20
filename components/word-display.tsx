@@ -64,6 +64,16 @@ const sizeClasses: Record<WordDisplaySize, string> = {
   small: "w-full text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold",
 };
 
+const verticalMarkerClasses: Record<WordDisplaySize, string> = {
+  default: "h-8",
+  small: "h-5",
+};
+
+const containerPaddingClasses: Record<WordDisplaySize, string> = {
+  default: "py-12",
+  small: "py-8",
+};
+
 export function WordDisplay({
   words,
   language = "default",
@@ -105,18 +115,36 @@ export function WordDisplay({
   const after = currentWord.slice(highlightedToken.end);
 
   return (
-    <h1
-      className={cn(
-        "grid grid-cols-[1fr_auto_1fr] items-baseline tracking-tight text-foreground",
-        sizeClasses[size],
-        className,
-      )}
-    >
-      <span className="justify-self-end leading-none">{before}</span>
-      <span className="px-[0.02em] leading-none text-primary">
-        {highlightedChar}
-      </span>
-      <span className="justify-self-start leading-none">{after}</span>
-    </h1>
+    <div className={cn("relative", containerPaddingClasses[size])}>
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-foreground/25" />
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-foreground/25" />
+
+      <span
+        className={cn(
+          "pointer-events-none absolute top-0 left-1/2 w-px -translate-x-1/2 bg-foreground/35",
+          verticalMarkerClasses[size],
+        )}
+      />
+      <span
+        className={cn(
+          "pointer-events-none absolute bottom-0 left-1/2 w-px -translate-x-1/2 bg-foreground/35",
+          verticalMarkerClasses[size],
+        )}
+      />
+
+      <h1
+        className={cn(
+          "grid grid-cols-[1fr_auto_1fr] items-baseline tracking-tight text-foreground",
+          sizeClasses[size],
+          className,
+        )}
+      >
+        <span className="justify-self-end leading-none">{before}</span>
+        <span className="px-[0.02em] leading-none text-primary">
+          {highlightedChar}
+        </span>
+        <span className="justify-self-start leading-none">{after}</span>
+      </h1>
+    </div>
   );
 }
