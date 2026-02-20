@@ -3,12 +3,12 @@
 import { useState, useEffect } from "react";
 
 const words = [
-  { before: "fast", after: "r" },
-  { before: "strong", after: "r" },
-  { before: "smart", after: "r" },
-  { before: "bold", after: "r" },
-  { before: "sharp", after: "r" },
-  { before: "clos", after: "r" },
+  { before: "fas", after: "ter" },
+  { before: "str", after: "onger" },
+  { before: "sma", after: "rter" },
+  { before: "bol", after: "der" },
+  { before: "sha", after: "rper" },
+  { before: "clo", after: "ser  " },
 ];
 
 export function Hero() {
@@ -17,7 +17,7 @@ export function Hero() {
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % words.length);
-    }, 500);
+    }, 1666);
     return () => clearInterval(interval);
   }, []);
 
@@ -30,9 +30,11 @@ export function Hero() {
       <div className="relative z-10 flex flex-col items-center gap-6 px-4 text-center">
         <h1 className="flex items-baseline text-8xl font-bold tracking-tight text-foreground sm:text-9xl md:text-[10rem] lg:text-[12rem]">
           <span className="inline-block w-[4.5ch] text-right leading-none">
-            {current.before}
+            {current.before.substring(0, current.before.length - 1)}
           </span>
-          <span className="text-primary">e</span>
+          <span className="text-primary">
+            {current.before.substring(current.before.length - 1)}
+          </span>
           <span className="inline-block text-left leading-none">
             {current.after}
           </span>
