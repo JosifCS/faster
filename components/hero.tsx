@@ -2,42 +2,97 @@
 
 import { useState, useEffect } from "react";
 
-const words = [
-  { before: "fas", after: "ter" },
-  { before: "str", after: "onger" },
-  { before: "sma", after: "rter" },
-  { before: "bol", after: "der" },
-  { before: "sha", after: "rper" },
-  { before: "clo", after: "ser  " },
-];
+type HeroLanguage = "default" | "cs";
 
-export function Hero() {
+type HeroProps = {
+  words: string[];
+  language?: HeroLanguage;
+};
+
+function getHighlightedCharIndex(wordLength: number) {
+  if (wordLength <= 1) return 0;
+  if (wordLength <= 5) return 1;
+  if (wordLength <= 9) return 2;
+  if (wordLength <= 13) return 3;
+  return 4;
+}
+
+type WordToken = {
+  text: string;
+  start: number;
+  end: number;
+};
+
+function tokenizeWord(word: string, language: HeroLanguage): WordToken[] {
+  const tokens: WordToken[] = [];
+
+  let currentIndex = 0;
+  while (currentIndex < word.length) {
+    const maybeDigraph = word.slice(currentIndex, currentIndex + 2);
+    if (language === "cs" && maybeDigraph.toLowerCase() === "ch") {
+      tokens.push({
+        text: maybeDigraph,
+        start: currentIndex,
+        end: currentIndex + 2,
+      });
+      currentIndex += 2;
+      continue;
+    }
+
+    tokens.push({
+      text: word.slice(currentIndex, currentIndex + 1),
+      start: currentIndex,
+      end: currentIndex + 1,
+    });
+    currentIndex += 1;
+  }
+
+  return tokens;
+}
+
+export function Hero({ words, language = "default" }: HeroProps) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    if (words.length === 0) return;
+
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % words.length);
-    }, 1666);
-    return () => clearInterval(interval);
-  }, []);
+    }, 1500);
 
-  const current = words[index];
+    return () => clearInterval(interval);
+  }, [words]);
+
+  if (words.length === 0) {
+    return null;
+  }
+
+  const currentWord = words[index] ?? "";
+  const tokens = tokenizeWord(currentWord, language);
+  const highlightedTokenIndex = Math.min(
+    tokens.length - 1,
+    getHighlightedCharIndex(tokens.length),
+  );
+  const highlightedToken = tokens[highlightedTokenIndex] ?? {
+    text: "",
+    start: 0,
+    end: 0,
+  };
+  const before = currentWord.slice(0, highlightedToken.start);
+  const highlightedChar = highlightedToken.text;
+  const after = currentWord.slice(highlightedToken.end);
 
   return (
     <section className="relative flex min-h-screen items-center justify-center overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(200,30,30,0.08)_0%,_transparent_70%)]" />
 
       <div className="relative z-10 flex flex-col items-center gap-6 px-4 text-center">
-        <h1 className="flex items-baseline text-8xl font-bold tracking-tight text-foreground sm:text-9xl md:text-[10rem] lg:text-[12rem]">
-          <span className="inline-block w-[4.5ch] text-right leading-none">
-            {current.before.substring(0, current.before.length - 1)}
+        <h1 className="grid w-screen grid-cols-[1fr_auto_1fr] items-baseline text-8xl font-bold tracking-tight text-foreground sm:text-9xl md:text-[10rem] lg:text-[12rem]">
+          <span className="justify-self-end leading-none">{before}</span>
+          <span className="px-[0.02em] leading-none text-primary">
+            {highlightedChar}
           </span>
-          <span className="text-primary">
-            {current.before.substring(current.before.length - 1)}
-          </span>
-          <span className="inline-block text-left leading-none">
-            {current.after}
-          </span>
+          <span className="justify-self-start leading-none">{after}</span>
         </h1>
       </div>
 
