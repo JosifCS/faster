@@ -1,9 +1,5 @@
 {
   "Navbar": {
-    "home": "Home",
-    "features": "Features",
-    "about": "About",
-    "contact": "Contact",
     "language": {
       "cs": "Czech",
       "en": "English"
@@ -11,5 +7,11 @@
   },
   "HomePage": {
     "heroWords": ["faster", "quicker", "reading", "your", "books", "and", "texts"]
+  },
+  "LibraryPage": {
+    "title": "My library"
+  },
+  "AboutPage": {
+    "title": "About"
   }
 }

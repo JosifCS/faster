@@ -15,15 +15,13 @@ import {
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
-  const t = useTranslations("Navbar");
+  const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
 
   const navLinks = [
-    { label: t("home"), href: "/" },
-    { label: t("features"), href: "#funkce" },
-    { label: t("about"), href: "#o-projektu" },
-    { label: t("contact"), href: "#kontakt" },
+    { label: t("LibraryPage.title"), href: "/library" },
+    { label: t("AboutPage.title"), href: "/about" },
   ];
 
   return (
@@ -53,7 +51,7 @@ export function Navbar() {
 
           <NavigationMenuItem>
             <NavigationMenuTrigger className="bg-transparent">
-              {t(`language.${locale}`) ?? locale.toUpperCase()}
+              {t(`Navbar.language.${locale}`) ?? locale.toUpperCase()}
             </NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul>
@@ -64,7 +62,7 @@ export function Navbar() {
                       active={availableLocale === locale}
                     >
                       <Link href={pathname} locale={availableLocale}>
-                        {t(`language.${availableLocale}`) ??
+                        {t(`Navbar.language.${availableLocale}`) ??
                           availableLocale.toUpperCase()}
                       </Link>
                     </NavigationMenuLink>

@@ -1,9 +1,5 @@
 {
   "Navbar": {
-    "home": "Domov",
-    "features": "Funkce",
-    "about": "O projektu",
-    "contact": "Kontakt",
     "language": {
       "cs": "Čeština",
       "en": "Angličtina"
@@ -11,5 +7,11 @@
   },
   "HomePage": {
     "heroWords": ["faster", "rychlejší", "čtení", "vašich", "knih", "a", "textů"]
+  },
+  "LibraryPage": {
+    "title": "Moje knihovna"
+  },
+  "AboutPage": {
+    "title": "O projektu"
   }
 }
