@@ -38,7 +38,7 @@ export function Navbar() {
       </Link>
 
       {/* Navigation */}
-      <NavigationMenu>
+      <NavigationMenu viewport={false}>
         <NavigationMenuList>
           {navLinks.map((link) => (
             <NavigationMenuItem key={link.href}>
