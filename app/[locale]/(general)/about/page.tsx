@@ -26,6 +26,9 @@ export default async function AboutPage() {
 			</p>
 			<div className="pt-2">
 				<WordDisplay
+					running
+					regime="legacy"
+					loop
 					words={aboutWords}
 					size="small"
 					language={locale as WordDisplayLanguage}

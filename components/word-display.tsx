@@ -1,19 +1,34 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
+import { useChunkedWords, useLegacyWords, useEndDetection } from "./hooks"
 
 export type WordDisplayLanguage = "en" | "cs"
 export type WordDisplaySize = "default" | "small"
 
 type WordDisplayProps = {
-	words: string[]
 	language?: WordDisplayLanguage
 	size?: WordDisplaySize
 	className?: string
 	/** Počet slov za minutu. Výchozí hodnota je 300. */
 	speed?: number
-}
+	running?: boolean
+	loop?: boolean
+	/** Callback volaný na konci prezentace, když loop=false */
+	onEnd?: () => void
+} & (
+	| { regime: "legacy"; words: string[] }
+	| {
+			regime: "chunked"
+			totalWords: number
+			startIndex?: number
+			chunkSize?: number
+			onChunkRequest: (
+				startIndex: number,
+				count: number,
+			) => Promise<string[]>
+	  }
+)
 
 function getHighlightedCharIndex(wordLength: number) {
 	if (wordLength <= 1) return 0
@@ -76,30 +91,62 @@ const containerPaddingClasses: Record<WordDisplaySize, string> = {
 }
 
 export function WordDisplay({
-	words,
 	language = "en",
 	size = "default",
 	className,
 	speed = 300,
+	running = false,
+	loop = false,
+	onEnd,
+	...rest
 }: WordDisplayProps) {
-	const [index, setIndex] = useState(0)
-	const intervalMs = 60000 / speed
+	const isLegacyMode = rest.regime === "legacy"
+	const legacyWords = isLegacyMode ? rest.words : undefined
+	const {
+		totalWords,
+		startIndex = 0,
+		chunkSize = 500,
+		onChunkRequest,
+	} = isLegacyMode ? {} : rest
 
-	useEffect(() => {
-		if (words.length === 0) return
+	// Chunked mode
+	const chunkedResult = useChunkedWords({
+		totalWords: totalWords ?? 0,
+		startIndex,
+		chunkSize,
+		onChunkRequest: onChunkRequest ?? (async () => []),
+		speed,
+		running: running && !isLegacyMode,
+		loop,
+	})
 
-		const interval = setInterval(() => {
-			setIndex((prev) => (prev + 1) % words.length)
-		}, intervalMs)
+	// Legacy mode
+	const legacyResult = useLegacyWords({
+		words: legacyWords ?? [],
+		speed,
+		running: running && isLegacyMode,
+		loop,
+	})
 
-		return () => clearInterval(interval)
-	}, [intervalMs, words])
+	// End detection
+	const hasEnded = isLegacyMode
+		? legacyResult.hasEnded
+		: chunkedResult.hasEnded
+	useEndDetection({
+		hasEnded,
+		loop,
+		onEnd,
+	})
 
-	if (words.length === 0) {
+	// Určení aktuálního slova
+	const currentWord = isLegacyMode
+		? legacyResult.currentWord
+		: chunkedResult.currentWord
+
+	if (!currentWord) {
 		return null
 	}
 
-	const currentWord = words[index] ?? ""
 	const tokens = tokenizeWord(currentWord, language)
 	const highlightedTokenIndex = Math.min(
 		tokens.length - 1,
