@@ -8,6 +8,7 @@ import { useRouter } from "@/i18n/navigation"
 export function Player({ backUrl }: { backUrl: string }) {
 	const { push } = useRouter()
 	const [play, setPlay] = useState(true)
+	const [speed, setSpeed] = useState(300)
 
 	function handlePlay() {
 		setPlay(true)
@@ -23,11 +24,11 @@ export function Player({ backUrl }: { backUrl: string }) {
 	}
 
 	function handleSpeedUp() {
-		console.log("Speed Up")
+		setSpeed((prevSpeed) => prevSpeed + 50)
 	}
 
 	function handleSlowDown() {
-		console.log("Slow Down")
+		setSpeed((prevSpeed) => Math.max(50, prevSpeed - 50))
 	}
 
 	function handleBackward() {
@@ -56,7 +57,7 @@ export function Player({ backUrl }: { backUrl: string }) {
 		<div className="space-y-6">
 			<WordDisplay
 				regime="chunked"
-				speed={1500}
+				speed={speed}
 				onChunkRequest={handleChunkRequest}
 				totalWords={5000}
 				running={play}

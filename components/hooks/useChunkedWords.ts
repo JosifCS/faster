@@ -25,6 +25,7 @@ export function useChunkedWords({
 	const [wordIndexInChunk, setWordIndexInChunk] = useState(0)
 	const [isLoadingNextChunk, setIsLoadingNextChunk] = useState(false)
 	const [hasEnded, setHasEnded] = useState(false)
+	const [prevStartIndex, setPrevStartIndex] = useState(startIndex)
 
 	const intervalMs = 60000 / speed
 
@@ -50,6 +51,11 @@ export function useChunkedWords({
 
 	// Inicializace prvního chunku a pre-load druhého
 	useEffect(() => {
+		// Inicializace jen při změně startIndex, ne při změně speed
+		if (startIndex === prevStartIndex && currentChunk.length > 0) return
+
+		setPrevStartIndex(startIndex)
+
 		const initializeChunks = async () => {
 			const chunk = await loadChunk(0)
 			setCurrentChunk(chunk ?? [])
@@ -65,7 +71,7 @@ export function useChunkedWords({
 		}
 
 		initializeChunks()
-	}, [loadChunk])
+	}, [loadChunk, startIndex, prevStartIndex, currentChunk.length])
 
 	// Effect pro iteraci přes slova v chunked módu
 	useEffect(() => {

@@ -16,6 +16,9 @@ import { useTranslations } from "next-intl"
 
 export function PlayerControls({
 	play,
+	speed,
+	index,
+	totalWords,
 	onPlay,
 	onPause,
 	onStop,
@@ -25,6 +28,9 @@ export function PlayerControls({
 	forward,
 }: {
 	play: boolean
+	speed: number
+	index: number
+	totalWords: number
 	onPlay: () => void
 	onPause: () => void
 	onStop: () => void
@@ -40,6 +46,7 @@ export function PlayerControls({
 				<Button
 					size="icon-lg"
 					onClick={backward}
+					disabled={index <= 0}
 					aria-label={t("backward")}
 				>
 					<HugeiconsIcon icon={Backward02Icon} />
@@ -47,6 +54,7 @@ export function PlayerControls({
 				<Button
 					size="icon-lg"
 					onClick={forward}
+					disabled={index >= totalWords - 1}
 					aria-label={t("forward")}
 				>
 					<HugeiconsIcon icon={Forward02Icon} />
@@ -55,7 +63,9 @@ export function PlayerControls({
 			<ButtonGroup>
 				<Button
 					size="icon-lg"
-					disabled={play}
+					disabled={
+						play || index >= totalWords - 1 || totalWords === 0
+					}
 					onClick={onPlay}
 					aria-label={t("play")}
 				>
@@ -77,6 +87,7 @@ export function PlayerControls({
 				<Button
 					size="icon-lg"
 					onClick={slowDown}
+					disabled={speed <= 50}
 					aria-label={t("slowDown")}
 				>
 					<HugeiconsIcon icon={MinusSignIcon} />
@@ -84,6 +95,7 @@ export function PlayerControls({
 				<Button
 					size="icon-lg"
 					onClick={speedUp}
+					disabled={speed >= 3000}
 					aria-label={t("speedUp")}
 				>
 					<HugeiconsIcon icon={PlusSignIcon} />
