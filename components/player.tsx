@@ -42,6 +42,11 @@ export function Player({ backUrl }: { backUrl: string }) {
 		startIndex: number,
 		count: number,
 	): Promise<string[]> {
+		console.log(
+			`Requesting chunk: startIndex=${startIndex}, count=${count}`,
+		)
+		await new Promise((resolve) => setTimeout(resolve, 1000))
+		console.log(`Chunk loaded: startIndex=${startIndex}, count=${count}`)
 		return new Array(count)
 			.fill(0)
 			.map((_, i) => `Word ${startIndex + i + 1}`)
@@ -51,7 +56,7 @@ export function Player({ backUrl }: { backUrl: string }) {
 		<div className="space-y-6">
 			<WordDisplay
 				regime="chunked"
-				speed={300}
+				speed={1500}
 				onChunkRequest={handleChunkRequest}
 				totalWords={5000}
 				running={play}

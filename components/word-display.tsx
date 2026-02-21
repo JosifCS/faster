@@ -1,5 +1,6 @@
 "use client"
 
+import { useCallback } from "react"
 import { cn } from "@/lib/utils"
 import { useChunkedWords, useLegacyWords, useEndDetection } from "./hooks"
 
@@ -110,11 +111,12 @@ export function WordDisplay({
 	} = isLegacyMode ? {} : rest
 
 	// Chunked mode
+	const stableNoop = useCallback(async (): Promise<string[]> => [], [])
 	const chunkedResult = useChunkedWords({
 		totalWords: totalWords ?? 0,
 		startIndex,
 		chunkSize,
-		onChunkRequest: onChunkRequest ?? (async () => []),
+		onChunkRequest: onChunkRequest ?? stableNoop,
 		speed,
 		running: running && !isLegacyMode,
 		loop,
