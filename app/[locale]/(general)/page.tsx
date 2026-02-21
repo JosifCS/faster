@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Navbar } from "@/components/navbar";
+
 import { Hero } from "@/components/hero";
 
 type LocalePageProps = {
@@ -12,11 +12,6 @@ export default async function LocalePage({ params }: LocalePageProps) {
   const heroWords = t.raw("heroWords") as string[];
 
   return (
-    <div className="animated-bg min-h-screen">
-      <Navbar />
-      <main>
-        <Hero words={heroWords} language={locale === "cs" ? "cs" : "default"} />
-      </main>
-    </div>
+    <Hero words={heroWords} language={locale === "cs" ? "cs" : "default"} />
   );
 }

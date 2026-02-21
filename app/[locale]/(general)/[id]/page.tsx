@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { Navbar } from "@/components/navbar";
+
 import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { getLibraryTextById } from "@/lib/library-texts";
@@ -25,21 +25,16 @@ export default async function DetailPage({ params }: DetailPageProps) {
         : t("cta.start");
 
   return (
-    <div className="animated-bg min-h-screen">
-      <Navbar />
-      <main className="mx-auto max-w-5xl px-6 py-24">
-        <section className="mx-auto max-w-3xl space-y-4 pt-16 md:pt-24">
-          <PageTitle title={text.title}>
-            <Button asChild>
-              <Link href={`/${id}/read`}>{ctaLabel}</Link>
-            </Button>
-          </PageTitle>
+    <section className="space-y-6 pt-16 md:pt-24 w-full">
+      <PageTitle title={text.title}>
+        <Button asChild>
+          <Link href={`/${id}/read`}>{ctaLabel}</Link>
+        </Button>
+      </PageTitle>
 
-          <p className="text-sm text-foreground/80">
-            {t("progress")}: {text.progressPercent}%
-          </p>
-        </section>
-      </main>
-    </div>
+      <p className="text-sm text-foreground/80">
+        {t("progress")}: {text.progressPercent}%
+      </p>
+    </section>
   );
 }
