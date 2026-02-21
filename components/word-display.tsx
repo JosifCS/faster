@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useEffect } from "react"
 import { cn } from "@/lib/utils"
 import { useChunkedWords, useLegacyWords, useEndDetection } from "./hooks"
 
@@ -28,6 +28,7 @@ type WordDisplayProps = {
 				startIndex: number,
 				count: number,
 			) => Promise<string[]>
+			onIndexChange?: (index: number) => void
 	  }
 )
 
@@ -108,6 +109,7 @@ export function WordDisplay({
 		startIndex = 0,
 		chunkSize = 500,
 		onChunkRequest,
+		onIndexChange,
 	} = isLegacyMode ? {} : rest
 
 	// Chunked mode
@@ -139,6 +141,14 @@ export function WordDisplay({
 		loop,
 		onEnd,
 	})
+
+	// Index change callback
+	const currentIndex = !isLegacyMode ? chunkedResult.currentIndex : 0
+	useEffect(() => {
+		if (!isLegacyMode && onIndexChange && currentIndex !== undefined) {
+			onIndexChange(currentIndex)
+		}
+	}, [currentIndex, isLegacyMode, onIndexChange])
 
 	// Určení aktuálního slova
 	const currentWord = isLegacyMode

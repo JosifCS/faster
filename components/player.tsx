@@ -5,10 +5,18 @@ import { PlayerControls } from "./player-controls"
 import { useState } from "react"
 import { useRouter } from "@/i18n/navigation"
 
-export function Player({ backUrl }: { backUrl: string }) {
+export function Player({
+	backUrl,
+	totalWords,
+}: {
+	backUrl: string
+	totalWords: number
+}) {
 	const { push } = useRouter()
 	const [play, setPlay] = useState(true)
 	const [speed, setSpeed] = useState(300)
+	const [index, setIndex] = useState(0)
+	const [startIndex, setStartIndex] = useState(0)
 
 	function handlePlay() {
 		setPlay(true)
@@ -32,11 +40,18 @@ export function Player({ backUrl }: { backUrl: string }) {
 	}
 
 	function handleBackward() {
-		console.log("Backward")
+		const wordsIn15Seconds = Math.floor((speed * 15) / 60)
+		const newIndex = Math.max(0, index - wordsIn15Seconds)
+		setStartIndex(newIndex)
+		setIndex(newIndex)
 	}
 
 	function handleForward() {
-		console.log("Forward")
+		const wordsIn15Seconds = Math.floor((speed * 15) / 60)
+		const newIndex = Math.min(totalWords - 1, index + wordsIn15Seconds)
+		console.log(`Forward:`, totalWords - 1, index + wordsIn15Seconds)
+		setStartIndex(newIndex)
+		setIndex(newIndex)
 	}
 
 	async function handleChunkRequest(
@@ -53,19 +68,28 @@ export function Player({ backUrl }: { backUrl: string }) {
 			.map((_, i) => `Word ${startIndex + i + 1}`)
 	}
 
+	function handleIndexChange(newIndex: number) {
+		setIndex(newIndex)
+	}
+
 	return (
 		<div className="space-y-6">
 			<WordDisplay
 				regime="chunked"
 				speed={speed}
 				onChunkRequest={handleChunkRequest}
-				totalWords={5000}
+				totalWords={totalWords}
 				running={play}
 				language={"cs"}
 				size="small"
+				startIndex={startIndex}
+				onIndexChange={handleIndexChange}
 			/>
 			<PlayerControls
 				play={play}
+				index={index}
+				speed={speed}
+				totalWords={totalWords}
 				onPlay={handlePlay}
 				onPause={handlePause}
 				onStop={handleStop}

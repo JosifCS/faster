@@ -138,9 +138,12 @@ export function useChunkedWords({
 	}, [running, loop])
 
 	const currentWord = currentChunk[wordIndexInChunk] ?? ""
+	const currentGlobalIndex =
+		startIndex + currentChunkIndex * chunkSize + wordIndexInChunk
 
 	return {
 		currentWord,
+		currentIndex: currentGlobalIndex,
 		hasEnded,
 	}
 }
