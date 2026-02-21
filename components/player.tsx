@@ -2,6 +2,7 @@
 
 import { WordDisplay } from "./word-display"
 import { PlayerControls } from "./player-controls"
+import { WordContext } from "./word-context"
 import { useState } from "react"
 import { useRouter } from "@/i18n/navigation"
 
@@ -58,11 +59,7 @@ export function Player({
 		startIndex: number,
 		count: number,
 	): Promise<string[]> {
-		console.log(
-			`Requesting chunk: startIndex=${startIndex}, count=${count}`,
-		)
 		await new Promise((resolve) => setTimeout(resolve, 1000))
-		console.log(`Chunk loaded: startIndex=${startIndex}, count=${count}`)
 		return new Array(count)
 			.fill(0)
 			.map((_, i) => `Word ${startIndex + i + 1}`)
@@ -73,7 +70,7 @@ export function Player({
 	}
 
 	return (
-		<div className="space-y-6">
+		<div className="space-y-16">
 			<WordDisplay
 				regime="chunked"
 				speed={speed}
@@ -85,6 +82,15 @@ export function Player({
 				startIndex={startIndex}
 				onIndexChange={handleIndexChange}
 			/>
+			{play ? (
+				<div className="h-12"></div>
+			) : (
+				<WordContext
+					index={index}
+					totalWords={totalWords}
+					onChunkRequest={handleChunkRequest}
+				/>
+			)}
 			<PlayerControls
 				play={play}
 				index={index}

@@ -8,7 +8,7 @@ type ReadPageProps = {
 	params: Promise<{ locale: string; id: string }>
 }
 
-export default async function ReadPage({ params }: ReadPageProps) {
+export default async function Page({ params }: ReadPageProps) {
 	const { locale, id } = await params
 	const t = await getTranslations({ locale, namespace: "ReadPage" })
 	const text = getLibraryTextById(id)

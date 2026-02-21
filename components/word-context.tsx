@@ -1,0 +1,99 @@
+"use client"
+
+import { useEffect, useState } from "react"
+
+interface WordContextProps {
+	index: number
+	totalWords: number
+	onChunkRequest: (startIndex: number, count: number) => Promise<string[]>
+}
+
+export function WordContext({
+	index,
+	totalWords,
+	onChunkRequest,
+}: WordContextProps) {
+	const [contextWords, setContextWords] = useState<string[]>([])
+	const [loading, setLoading] = useState(true)
+
+	useEffect(() => {
+		const loadContext = async () => {
+			setLoading(true)
+			const contextRange = 50
+			const startIdx = Math.max(0, index - contextRange)
+			const endIdx = Math.min(totalWords - 1, index + contextRange)
+			const count = endIdx - startIdx + 1
+
+			try {
+				const words = await onChunkRequest(startIdx, count)
+				setContextWords(words)
+			} catch (error) {
+				console.error("Failed to load context words:", error)
+			} finally {
+				setLoading(false)
+			}
+		}
+
+		loadContext()
+	}, [index, totalWords, onChunkRequest])
+
+	const displayText = buildContextDisplay(
+		contextWords,
+		index,
+		Math.max(0, index - 50),
+	)
+
+	return (
+		<div className="space-y-2">
+			{loading ? (
+				<div className="text-sm text-gray-300">Načítání...</div>
+			) : (
+				displayText
+			)}
+			<div className="text-sm font-semibold text-gray-300 whitespace-nowrap">
+				{index + 1} / {totalWords}
+			</div>
+		</div>
+	)
+}
+
+function buildContextDisplay(
+	words: string[],
+	currentIndex: number,
+	startIndex: number,
+) {
+	if (words.length === 0) return <></>
+
+	const relativeIndex = currentIndex - startIndex
+	const contextRange = 30
+
+	const beforeStart = Math.max(0, relativeIndex - contextRange)
+	const afterEnd = Math.min(words.length, relativeIndex + contextRange + 1)
+
+	const before = words.slice(beforeStart, relativeIndex)
+	const current = words[relativeIndex] || ""
+	const after = words.slice(relativeIndex + 1, afterEnd)
+
+	return (
+		<div className="text-sm text-gray-300 flex items-center justify-center gap-2 overflow-hidden">
+			<div
+				className="flex-1 truncate overflow-hidden min-w-0 text-right"
+				style={{ direction: "rtl" }}
+			>
+				{before.map((word, i) => (
+					<span key={`before-${i}`}>{word} </span>
+				))}
+			</div>
+			<span className="text-red-600 font-semibold whitespace-nowrap flex-shrink-0 ">
+				{current}
+			</span>
+			<div className="flex-1 truncate overflow-hidden min-w-0">
+				{" "}
+				{after.map((word, i) => (
+					<span key={`after-${i}`}>{word} </span>
+				))}
+				{afterEnd < words.length && <span> ...</span>}
+			</div>
+		</div>
+	)
+}
