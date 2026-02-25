@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect } from "react"
-import { cn } from "@/lib/utils"
+import { cn, CHUNK_SIZE, READING_SPEED } from "@/lib/utils"
 import { useChunkedWords, useLegacyWords, useEndDetection } from "./hooks"
 
 export type WordDisplayLanguage = "en" | "cs"
@@ -11,7 +11,7 @@ type WordDisplayProps = {
 	language?: WordDisplayLanguage
 	size?: WordDisplaySize
 	className?: string
-	/** Počet slov za minutu. Výchozí hodnota je 300. */
+	/** Počet slov za minutu. Výchozí hodnota je READING_SPEED.DEFAULT. */
 	speed?: number
 	running?: boolean
 	loop?: boolean
@@ -98,7 +98,7 @@ export function WordDisplay({
 	language = "en",
 	size = "default",
 	className,
-	speed = 300,
+	speed = READING_SPEED.DEFAULT,
 	running = false,
 	loop = false,
 	onEnd,
@@ -109,7 +109,7 @@ export function WordDisplay({
 	const {
 		totalWords,
 		startIndex = 0,
-		chunkSize = 500,
+		chunkSize = CHUNK_SIZE,
 		onChunkRequest,
 		onIndexChange,
 		currentWord: externalCurrentWord,

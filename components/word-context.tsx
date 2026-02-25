@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { CONTEXT } from "@/lib/utils"
 
 interface WordContextProps {
 	index: number
@@ -27,9 +28,8 @@ export function WordContext({
 	useEffect(() => {
 		const loadContext = async () => {
 			setLoading(true)
-			const contextRange = 50
-			const startIdx = Math.max(0, index - contextRange)
-			const endIdx = Math.min(totalWords - 1, index + contextRange)
+			const startIdx = Math.max(0, index - CONTEXT.RANGE)
+			const endIdx = Math.min(totalWords - 1, index + CONTEXT.RANGE)
 			const count = endIdx - startIdx + 1
 
 			// Pokud máme načtené chunky z Player, použijeme je
@@ -90,7 +90,7 @@ export function WordContext({
 	const displayText = buildContextDisplay(
 		contextWords,
 		index,
-		Math.max(0, index - 50),
+		Math.max(0, index - CONTEXT.RANGE),
 	)
 
 	return (
@@ -118,10 +118,9 @@ function buildContextDisplay(
 	if (words.length === 0) return <></>
 
 	const relativeIndex = currentIndex - startIndex
-	const contextRange = 30
 
-	const beforeStart = Math.max(0, relativeIndex - contextRange)
-	const afterEnd = Math.min(words.length, relativeIndex + contextRange + 1)
+	const beforeStart = Math.max(0, relativeIndex - CONTEXT.DISPLAY_RANGE)
+	const afterEnd = Math.min(words.length, relativeIndex + CONTEXT.DISPLAY_RANGE + 1)
 
 	const before = words.slice(beforeStart, relativeIndex)
 	const current = words[relativeIndex] || ""
@@ -137,7 +136,7 @@ function buildContextDisplay(
 					<span key={`before-${i}`}>{word} </span>
 				))}
 			</div>
-			<span className="text-red-600 font-semibold whitespace-nowrap flex-shrink-0 ">
+			<span className="text-red-600 font-semibold whitespace-nowrap shrink-0">
 				{current}
 			</span>
 			<div className="flex-1 truncate overflow-hidden min-w-0">

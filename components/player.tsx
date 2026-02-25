@@ -6,7 +6,13 @@ import { WordContext } from "./word-context"
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "@/i18n/navigation"
 import { useChunkedWords } from "./hooks"
-import { useIndexedDB, type Book } from "./hooks"
+import { useIndexedDB } from "./hooks"
+import {
+	CHUNK_SIZE,
+	READING_SPEED,
+	NAVIGATION,
+	calculateWordsToSkip,
+} from "@/lib/utils"
 
 export function Player({
 	backUrl,
@@ -20,7 +26,7 @@ export function Player({
 	const { push } = useRouter()
 	const { getBookChunks, updateBookReadPosition, isReady, getSettings, saveSettings, getBook } = useIndexedDB()
 	const [play, setPlay] = useState(false)
-	const [speed, setSpeed] = useState(300)
+	const [speed, setSpeed] = useState<number>(READING_SPEED.DEFAULT)
 	const [index, setIndex] = useState(0)
 	const [startIndex, setStartIndex] = useState(0)
 	const [jumpToken, setJumpToken] = useState(0)
@@ -66,7 +72,7 @@ export function Player({
 	}
 
 	function handleSpeedUp() {
-		const newSpeed = speed + 50
+		const newSpeed = speed + READING_SPEED.STEP
 		setSpeed(newSpeed)
 		if (isReady) {
 			saveSettings({ readingSpeed: newSpeed }).catch((error) =>
@@ -76,7 +82,7 @@ export function Player({
 	}
 
 	function handleSlowDown() {
-		const newSpeed = Math.max(50, speed - 50)
+		const newSpeed = Math.max(READING_SPEED.MIN, speed - READING_SPEED.STEP)
 		setSpeed(newSpeed)
 		if (isReady) {
 			saveSettings({ readingSpeed: newSpeed }).catch((error) =>
@@ -86,20 +92,20 @@ export function Player({
 	}
 
 	function handleBackward() {
-		const wordsIn15Seconds = Math.floor((speed * 15) / 60)
+		const wordsToSkip = calculateWordsToSkip(speed, NAVIGATION.SKIP_DURATION_SECONDS)
 		const newIndex = Math.max(
 			0,
-			chunkedData.currentIndex - wordsIn15Seconds,
+			chunkedData.currentIndex - wordsToSkip,
 		)
 		setIndex(newIndex)
 		setJumpToken((prev) => prev + 1)
 	}
 
 	function handleForward() {
-		const wordsIn15Seconds = Math.floor((speed * 15) / 60)
+		const wordsToSkip = calculateWordsToSkip(speed, NAVIGATION.SKIP_DURATION_SECONDS)
 		const newIndex = Math.min(
 			totalWords - 1,
-			chunkedData.currentIndex + wordsIn15Seconds,
+			chunkedData.currentIndex + wordsToSkip,
 		)
 		setIndex(newIndex)
 		setJumpToken((prev) => prev + 1)
@@ -113,8 +119,7 @@ export function Player({
 				return []
 			}
 
-			// Vypočítej které chunky jsou potřeba (každý chunk má 500 slov)
-			const CHUNK_SIZE = 500
+			// Vypočítej které chunky jsou potřeba (každý chunk má definovaný počet slov)
 			const startChunkIndex = Math.floor(startIndex / CHUNK_SIZE)
 			const endIndex = startIndex + count - 1
 			const endChunkIndex = Math.floor(endIndex / CHUNK_SIZE)
@@ -143,7 +148,7 @@ export function Player({
 	const chunkedData = useChunkedWords({
 		totalWords,
 		startIndex,
-		chunkSize: 500,
+		chunkSize: CHUNK_SIZE,
 		onChunkRequest: handleChunkRequest,
 		speed,
 		running: play && isReady && initialized,

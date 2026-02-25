@@ -13,6 +13,7 @@ import {
 	StopIcon,
 } from "@hugeicons/core-free-icons"
 import { useTranslations } from "next-intl"
+import { READING_SPEED } from "@/lib/utils"
 
 export function PlayerControls({
 	play,
@@ -87,7 +88,7 @@ export function PlayerControls({
 				<Button
 					size="icon-lg"
 					onClick={slowDown}
-					disabled={speed <= 50}
+					disabled={speed <= READING_SPEED.MIN}
 					aria-label={t("slowDown")}
 				>
 					<HugeiconsIcon icon={MinusSignIcon} />
@@ -95,7 +96,7 @@ export function PlayerControls({
 				<Button
 					size="icon-lg"
 					onClick={speedUp}
-					disabled={speed >= 3000}
+					disabled={speed >= READING_SPEED.MAX}
 					aria-label={t("speedUp")}
 				>
 					<HugeiconsIcon icon={PlusSignIcon} />

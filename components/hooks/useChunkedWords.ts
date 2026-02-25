@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react"
+import { CHUNK_SIZE } from "@/lib/utils"
 
 type UseChunkedWordsProps = {
 	totalWords: number
@@ -99,8 +100,8 @@ export function useChunkedWords({
 				setPrevJumpToken(jumpToken)
 			}
 			const relativeIndex = targetIndex - startIndex
-			const targetChunkIndex = Math.floor(relativeIndex / chunkSize)
-			const targetWordInChunk = relativeIndex % chunkSize
+			const targetChunkIndex = Math.floor(relativeIndex / CHUNK_SIZE)
+			const targetWordInChunk = relativeIndex % CHUNK_SIZE
 
 			// Pokud je target v aktuálním nebo next chunku, jen přeskočíme
 			if (targetChunkIndex === currentChunkIndex) {
@@ -217,7 +218,7 @@ export function useChunkedWords({
 
 	const currentWord = currentChunk[wordIndexInChunk] ?? ""
 	const currentGlobalIndex =
-		startIndex + currentChunkIndex * chunkSize + wordIndexInChunk
+		startIndex + currentChunkIndex * CHUNK_SIZE + wordIndexInChunk
 
 	return {
 		currentWord,

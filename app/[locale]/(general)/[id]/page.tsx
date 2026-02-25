@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "next-intl"
-import { notFound, useRouter } from "next/navigation"
+import { notFound } from "next/navigation"
 
 import { PageTitle } from "@/components/page-title"
 import { Button } from "@/components/ui/button"
 import { useIndexedDB, type Book } from "@/components/hooks"
+import { PREVIEW, getPreviewStartPosition, calculateProgress } from "@/lib/utils"
 
 type DetailPageProps = {
 	params: Promise<{ locale: string; id: string }>
@@ -19,7 +20,6 @@ export default function DetailPage({ params }: DetailPageProps) {
 	const [book, setBook] = useState<Book | null>(null)
 	const [bookId, setBookId] = useState<string | null>(null)
 	const [preview, setPreview] = useState<string>("")
-	const router = useRouter()
 
 	useEffect(() => {
 		;(async () => {
@@ -39,34 +39,20 @@ export default function DetailPage({ params }: DetailPageProps) {
 			}
 			setBook(loadedBook)
 
-			// Načíst delší náhled (300 slov)
+			// Načíst delší náhled
 			try {
-				const CHUNK_SIZE = 500
-				let currentChunkIndex: number
-				let positionInChunk: number
-
-				// Pokud je kniha dočtená (readPosition je index, takže >= totalWords - 1)
-				if (loadedBook.readPosition >= loadedBook.totalWords - 1) {
-					currentChunkIndex = 0
-					positionInChunk = 0
-				} else {
-					// Jinak zobraz aktuálně rozečtený chunk
-					currentChunkIndex = Math.floor(
-						loadedBook.readPosition / CHUNK_SIZE,
-					)
-					positionInChunk = loadedBook.readPosition % CHUNK_SIZE
-				}
+				const { chunkIndex, positionInChunk } = getPreviewStartPosition(loadedBook)
 
 				const chunks = await getBookChunks(
 					bookId,
-					currentChunkIndex,
-					currentChunkIndex,
+					chunkIndex,
+					chunkIndex,
 				)
 
 				if (chunks.length > 0 && chunks[0].words.length > 0) {
 					const previewWords = chunks[0].words.slice(
 						positionInChunk,
-						positionInChunk + 300,
+						positionInChunk + PREVIEW.LONG,
 					)
 					setPreview(previewWords.join(" "))
 				}
@@ -82,10 +68,7 @@ export default function DetailPage({ params }: DetailPageProps) {
 		return null
 	}
 
-	const progressPercent =
-		book.readPosition >= book.totalWords - 1
-			? 100
-			: Math.round(((book.readPosition + 1) / book.totalWords) * 100)
+	const progressPercent = calculateProgress(book)
 	const ctaLabel =
 		progressPercent >= 100
 			? t("cta.reread")

@@ -10,6 +10,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useIndexedDB, type Book } from "@/components/hooks"
+import { PREVIEW, getPreviewStartPosition, calculateProgress } from "@/lib/utils"
 
 type BookWithPreview = Book & { preview?: string }
 
@@ -34,31 +35,17 @@ export function LibraryTextList({}: LibraryTextListProps) {
 				const booksWithPreviews = await Promise.all(
 					books.map(async (book) => {
 						try {
-							const CHUNK_SIZE = 500
-							let currentChunkIndex: number
-							let positionInChunk: number
-
-							// Pokud je kniha dočtená (readPosition je index, takže >= totalWords - 1)
-							if (book.readPosition >= book.totalWords - 1) {
-								currentChunkIndex = 0
-								positionInChunk = 0
-							} else {
-								// Jinak zobraz aktuálně rozečtený chunk
-								currentChunkIndex = Math.floor(
-									book.readPosition / CHUNK_SIZE,
-								)
-								positionInChunk = book.readPosition % CHUNK_SIZE
-							}
+							const { chunkIndex, positionInChunk } = getPreviewStartPosition(book)
 
 							const chunk = await getBookChunk(
 								book.id,
-								currentChunkIndex,
+								chunkIndex,
 							)
 
 							if (chunk && chunk.words.length > 0) {
 								const previewWords = chunk.words.slice(
 									positionInChunk,
-									positionInChunk + 50,
+									positionInChunk + PREVIEW.SHORT,
 								)
 								return {
 									...book,
@@ -135,15 +122,7 @@ export function LibraryTextList({}: LibraryTextListProps) {
 							{t("words")}: {record.totalWords}
 						</span>
 						<span>
-							{t("progress")}:{" "}
-							{record.readPosition >= record.totalWords - 1
-								? 100
-								: Math.round(
-										((record.readPosition + 1) /
-											record.totalWords) *
-											100,
-									)}
-							%
+							{t("progress")}: {calculateProgress(record)}%
 						</span>
 					</div>
 					{record.preview && (
