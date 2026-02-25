@@ -1,8 +1,6 @@
 "use client"
 
-import {
-	LibraryTextList,
-} from "@/components/library-text-list"
+import { LibraryTextList } from "@/components/library-text-list"
 import { LibraryPageTitleDialog } from "./library-page-title-dialog"
 
 type LibraryPageContentProps = Record<string, never>

@@ -18,19 +18,39 @@ export function Player({
 	bookId: string
 }) {
 	const { push } = useRouter()
-	const { getBookChunks, updateBookReadPosition, isReady } = useIndexedDB()
+	const { getBookChunks, updateBookReadPosition, isReady, getSettings, saveSettings, getBook } = useIndexedDB()
 	const [play, setPlay] = useState(false)
 	const [speed, setSpeed] = useState(300)
 	const [index, setIndex] = useState(0)
+	const [startIndex, setStartIndex] = useState(0)
 	const [jumpToken, setJumpToken] = useState(0)
 	const [initialized, setInitialized] = useState(false)
 
 	// Počkat až bude databáze připravená před inicializací
 	useEffect(() => {
 		if (isReady && !initialized) {
-			setInitialized(true)
+			const loadData = async () => {
+				try {
+					// Načíst nastavení rychlosti
+					const settings = await getSettings()
+					if (settings?.readingSpeed) {
+						setSpeed(settings.readingSpeed)
+					}
+
+					// Načíst uloženou pozici knihy
+					const book = await getBook(bookId)
+					if (book) {
+						setStartIndex(book.readPosition)
+						setIndex(book.readPosition)
+					}
+				} catch (error) {
+					console.error("Failed to load data:", error)
+				}
+				setInitialized(true)
+			}
+			loadData()
 		}
-	}, [isReady, initialized])
+	}, [isReady, initialized, getSettings, getBook, bookId])
 
 	function handlePlay() {
 		setPlay(true)
@@ -46,11 +66,23 @@ export function Player({
 	}
 
 	function handleSpeedUp() {
-		setSpeed((prevSpeed) => prevSpeed + 50)
+		const newSpeed = speed + 50
+		setSpeed(newSpeed)
+		if (isReady) {
+			saveSettings({ readingSpeed: newSpeed }).catch((error) =>
+				console.error("Failed to save speed:", error),
+			)
+		}
 	}
 
 	function handleSlowDown() {
-		setSpeed((prevSpeed) => Math.max(50, prevSpeed - 50))
+		const newSpeed = Math.max(50, speed - 50)
+		setSpeed(newSpeed)
+		if (isReady) {
+			saveSettings({ readingSpeed: newSpeed }).catch((error) =>
+				console.error("Failed to save speed:", error),
+			)
+		}
 	}
 
 	function handleBackward() {
@@ -77,8 +109,8 @@ export function Player({
 		async (startIndex: number, count: number): Promise<string[]> => {
 			// Vyčkat, až bude databáze připravena a inicializována
 			if (!isReady || !initialized) {
-				console.warn("Database not ready yet or not initialized");
-				return [];
+				console.warn("Database not ready yet or not initialized")
+				return []
 			}
 
 			// Vypočítej které chunky jsou potřeba (každý chunk má 500 slov)
@@ -88,11 +120,15 @@ export function Player({
 			const endChunkIndex = Math.floor(endIndex / CHUNK_SIZE)
 
 			try {
-				const chunks = await getBookChunks(bookId, startChunkIndex, endChunkIndex)
-				
+				const chunks = await getBookChunks(
+					bookId,
+					startChunkIndex,
+					endChunkIndex,
+				)
+
 				// Sloučit všechna slova z načtených chunků
 				const allWords = chunks.flatMap((chunk) => chunk.words)
-				
+
 				// Vrátit jen slova v požadovaném rozsahu
 				const offset = startIndex - startChunkIndex * CHUNK_SIZE
 				return allWords.slice(offset, offset + count)
@@ -101,12 +137,12 @@ export function Player({
 				return new Array(count).fill("ERROR")
 			}
 		},
-		[isReady, initialized, getBookChunks, bookId]
+		[isReady, initialized, getBookChunks, bookId],
 	)
 
 	const chunkedData = useChunkedWords({
 		totalWords,
-		startIndex: 0,
+		startIndex,
 		chunkSize: 500,
 		onChunkRequest: handleChunkRequest,
 		speed,
@@ -128,6 +164,17 @@ export function Player({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [play]) // Jen při změně play, ne při změně currentIndex
 
+	// Uložit pozici když je komponenta unmounted nebo stránka opuštěna
+	useEffect(() => {
+		return () => {
+			if (isReady && chunkedData.currentIndex >= 0) {
+				updateBookReadPosition(bookId, chunkedData.currentIndex).catch(
+					(error) => console.error("Failed to save position on unmount:", error),
+				)
+			}
+		}
+	}, [bookId, isReady, updateBookReadPosition, chunkedData.currentIndex])
+
 	function handleIndexChange(newIndex: number) {
 		setIndex(newIndex)
 	}
@@ -146,7 +193,7 @@ export function Player({
 				running={play}
 				language={"cs"}
 				size="small"
-				startIndex={0}
+				startIndex={startIndex}
 				onIndexChange={handleIndexChange}
 				currentWord={chunkedData.currentWord}
 				currentIndex={chunkedData.currentIndex}
@@ -161,7 +208,7 @@ export function Player({
 					onChunkRequest={handleChunkRequest}
 					currentChunk={chunkedData.currentChunk}
 					nextChunk={chunkedData.nextChunk}
-					currentChunkStartIndex={chunkedData.currentChunkIndex * 500}
+					currentChunkStartIndex={startIndex + chunkedData.currentChunkIndex * 500}
 				/>
 			)}
 			<PlayerControls

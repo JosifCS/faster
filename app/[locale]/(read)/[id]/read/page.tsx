@@ -18,7 +18,7 @@ export default function Page({ params }: ReadPageProps) {
 	const [bookId, setBookId] = useState<string | null>(null)
 
 	useEffect(() => {
-		(async () => {
+		;(async () => {
 			const { id } = await params
 			setBookId(id)
 		})()
@@ -47,7 +47,11 @@ export default function Page({ params }: ReadPageProps) {
 		<div className="static-bg min-h-screen">
 			<main className="min-h-screen mx-auto max-w-5xl px-6 py-24 flex fle-col">
 				<section className="space-y-6 w-full self-center">
-					<Player backUrl={`/${book.id}`} totalWords={book.totalWords} bookId={book.id} />
+					<Player
+						backUrl={`/${book.id}`}
+						totalWords={book.totalWords}
+						bookId={book.id}
+					/>
 				</section>
 			</main>
 		</div>

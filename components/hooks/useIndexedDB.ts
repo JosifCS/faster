@@ -23,6 +23,7 @@ export interface UserSettings {
 	theme?: string
 	language?: string
 	fontSize?: number
+	readingSpeed?: number
 	updatedAt: number
 }
 
