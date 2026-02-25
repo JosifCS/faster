@@ -3,8 +3,9 @@
 import { WordDisplay } from "./word-display"
 import { PlayerControls } from "./player-controls"
 import { WordContext } from "./word-context"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "@/i18n/navigation"
+import { useChunkedWords } from "./hooks"
 
 export function Player({
 	backUrl,
@@ -17,7 +18,7 @@ export function Player({
 	const [play, setPlay] = useState(true)
 	const [speed, setSpeed] = useState(300)
 	const [index, setIndex] = useState(0)
-	const [startIndex, setStartIndex] = useState(0)
+	const [jumpToken, setJumpToken] = useState(0)
 
 	function handlePlay() {
 		setPlay(true)
@@ -42,17 +43,22 @@ export function Player({
 
 	function handleBackward() {
 		const wordsIn15Seconds = Math.floor((speed * 15) / 60)
-		const newIndex = Math.max(0, index - wordsIn15Seconds)
-		setStartIndex(newIndex)
+		const newIndex = Math.max(
+			0,
+			chunkedData.currentIndex - wordsIn15Seconds,
+		)
 		setIndex(newIndex)
+		setJumpToken((prev) => prev + 1)
 	}
 
 	function handleForward() {
 		const wordsIn15Seconds = Math.floor((speed * 15) / 60)
-		const newIndex = Math.min(totalWords - 1, index + wordsIn15Seconds)
-		console.log(`Forward:`, totalWords - 1, index + wordsIn15Seconds)
-		setStartIndex(newIndex)
+		const newIndex = Math.min(
+			totalWords - 1,
+			chunkedData.currentIndex + wordsIn15Seconds,
+		)
 		setIndex(newIndex)
+		setJumpToken((prev) => prev + 1)
 	}
 
 	async function handleChunkRequest(
@@ -64,6 +70,26 @@ export function Player({
 			.fill(0)
 			.map((_, i) => `Word ${startIndex + i + 1}`)
 	}
+
+	const chunkedData = useChunkedWords({
+		totalWords,
+		startIndex: 0,
+		chunkSize: 500,
+		onChunkRequest: handleChunkRequest,
+		speed,
+		running: play,
+		loop: false,
+		targetIndex: index,
+		jumpToken,
+	})
+
+	// Synchronizovat index state s aktuální pozicí když se dá pauza
+	useEffect(() => {
+		if (!play) {
+			setIndex(chunkedData.currentIndex)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [play]) // Jen při změně play, ne při změně currentIndex
 
 	function handleIndexChange(newIndex: number) {
 		setIndex(newIndex)
@@ -79,21 +105,26 @@ export function Player({
 				running={play}
 				language={"cs"}
 				size="small"
-				startIndex={startIndex}
+				startIndex={0}
 				onIndexChange={handleIndexChange}
+				currentWord={chunkedData.currentWord}
+				currentIndex={chunkedData.currentIndex}
 			/>
 			{play ? (
 				<div className="h-12"></div>
 			) : (
 				<WordContext
-					index={index}
+					index={chunkedData.currentIndex}
 					totalWords={totalWords}
 					onChunkRequest={handleChunkRequest}
+					currentChunk={chunkedData.currentChunk}
+					nextChunk={chunkedData.nextChunk}
+					currentChunkStartIndex={chunkedData.currentChunkIndex * 500}
 				/>
 			)}
 			<PlayerControls
 				play={play}
-				index={index}
+				index={chunkedData.currentIndex}
 				speed={speed}
 				totalWords={totalWords}
 				onPlay={handlePlay}

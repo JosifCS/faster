@@ -6,12 +6,18 @@ interface WordContextProps {
 	index: number
 	totalWords: number
 	onChunkRequest: (startIndex: number, count: number) => Promise<string[]>
+	currentChunk?: string[]
+	nextChunk?: string[]
+	currentChunkStartIndex?: number
 }
 
 export function WordContext({
 	index,
 	totalWords,
 	onChunkRequest,
+	currentChunk,
+	nextChunk,
+	currentChunkStartIndex,
 }: WordContextProps) {
 	const [contextWords, setContextWords] = useState<string[]>([])
 	const [loading, setLoading] = useState(true)
@@ -24,6 +30,41 @@ export function WordContext({
 			const endIdx = Math.min(totalWords - 1, index + contextRange)
 			const count = endIdx - startIdx + 1
 
+			// Pokud máme načtené chunky z Player, použijeme je
+			if (currentChunk && currentChunkStartIndex !== undefined) {
+				const currentChunkEndIndex =
+					currentChunkStartIndex + currentChunk.length - 1
+				const nextChunkStartIndex = currentChunkEndIndex + 1
+				const nextChunkEndIndex = nextChunk
+					? nextChunkStartIndex + nextChunk.length - 1
+					: nextChunkStartIndex
+
+				// Zkontrolujeme, zda požadovaný rozsah spadá do načtených chunks
+				if (
+					startIdx >= currentChunkStartIndex &&
+					endIdx <= nextChunkEndIndex
+				) {
+					// Vezměme data z načtených chunks
+					const words: string[] = []
+					for (let i = startIdx; i <= endIdx; i++) {
+						if (
+							i >= currentChunkStartIndex &&
+							i <= currentChunkEndIndex
+						) {
+							words.push(
+								currentChunk[i - currentChunkStartIndex] || "",
+							)
+						} else if (nextChunk && i >= nextChunkStartIndex) {
+							words.push(nextChunk[i - nextChunkStartIndex] || "")
+						}
+					}
+					setContextWords(words)
+					setLoading(false)
+					return
+				}
+			}
+
+			// Jinak načteme data pomocí onChunkRequest
 			try {
 				const words = await onChunkRequest(startIdx, count)
 				setContextWords(words)
@@ -35,7 +76,14 @@ export function WordContext({
 		}
 
 		loadContext()
-	}, [index, totalWords, onChunkRequest])
+	}, [
+		index,
+		totalWords,
+		onChunkRequest,
+		currentChunk,
+		nextChunk,
+		currentChunkStartIndex,
+	])
 
 	const displayText = buildContextDisplay(
 		contextWords,

@@ -8,6 +8,8 @@ type UseChunkedWordsProps = {
 	speed: number
 	running: boolean
 	loop: boolean
+	targetIndex?: number
+	jumpToken?: number
 }
 
 export function useChunkedWords({
@@ -18,6 +20,8 @@ export function useChunkedWords({
 	speed,
 	running,
 	loop,
+	targetIndex,
+	jumpToken,
 }: UseChunkedWordsProps) {
 	const [currentChunk, setCurrentChunk] = useState<string[]>([])
 	const [nextChunk, setNextChunk] = useState<string[]>([])
@@ -26,6 +30,8 @@ export function useChunkedWords({
 	const [isLoadingNextChunk, setIsLoadingNextChunk] = useState(false)
 	const [hasEnded, setHasEnded] = useState(false)
 	const [prevStartIndex, setPrevStartIndex] = useState(startIndex)
+	const [prevTargetIndex, setPrevTargetIndex] = useState(targetIndex)
+	const [prevJumpToken, setPrevJumpToken] = useState(jumpToken)
 
 	const intervalMs = 60000 / speed
 
@@ -54,9 +60,8 @@ export function useChunkedWords({
 		// Inicializace jen při změně startIndex, ne při změně speed
 		if (startIndex === prevStartIndex && currentChunk.length > 0) return
 
-		setPrevStartIndex(startIndex)
-
 		const initializeChunks = async () => {
+			setPrevStartIndex(startIndex)
 			const chunk = await loadChunk(0)
 			setCurrentChunk(chunk ?? [])
 			setCurrentChunkIndex(0)
@@ -72,6 +77,77 @@ export function useChunkedWords({
 
 		initializeChunks()
 	}, [loadChunk, startIndex, prevStartIndex, currentChunk.length])
+
+	// Handler pro přeskočení na targetIndex
+	useEffect(() => {
+		if (targetIndex === undefined) return
+		if (currentChunk.length === 0) return
+
+		const hasJumpToken = jumpToken !== undefined
+		const shouldJump = hasJumpToken
+			? jumpToken !== prevJumpToken
+			: targetIndex !== prevTargetIndex
+
+		if (!shouldJump) return
+
+		// Během běhu ignorujeme targetIndex, pokud nejde o explicitni jump
+		if (running && !hasJumpToken) return
+
+		const jumpToIndex = async () => {
+			setPrevTargetIndex(targetIndex)
+			if (hasJumpToken) {
+				setPrevJumpToken(jumpToken)
+			}
+			const relativeIndex = targetIndex - startIndex
+			const targetChunkIndex = Math.floor(relativeIndex / chunkSize)
+			const targetWordInChunk = relativeIndex % chunkSize
+
+			// Pokud je target v aktuálním nebo next chunku, jen přeskočíme
+			if (targetChunkIndex === currentChunkIndex) {
+				setWordIndexInChunk(targetWordInChunk)
+				setHasEnded(false)
+			} else if (
+				targetChunkIndex === currentChunkIndex + 1 &&
+				nextChunk.length > 0
+			) {
+				setCurrentChunk(nextChunk)
+				setCurrentChunkIndex(targetChunkIndex)
+				setWordIndexInChunk(targetWordInChunk)
+				setHasEnded(false)
+				// Načíst nový nextChunk
+				setIsLoadingNextChunk(true)
+				const newNext = await loadChunk(targetChunkIndex + 1)
+				setNextChunk(newNext ?? [])
+				setIsLoadingNextChunk(false)
+			} else {
+				// Jinak musíme načíst nové chunky
+				const chunk = await loadChunk(targetChunkIndex)
+				setCurrentChunk(chunk ?? [])
+				setCurrentChunkIndex(targetChunkIndex)
+				setWordIndexInChunk(targetWordInChunk)
+				setHasEnded(false)
+				// Pre-load dalšího chunku
+				setIsLoadingNextChunk(true)
+				const next = await loadChunk(targetChunkIndex + 1)
+				setNextChunk(next ?? [])
+				setIsLoadingNextChunk(false)
+			}
+		}
+
+		jumpToIndex()
+	}, [
+		targetIndex,
+		prevTargetIndex,
+		jumpToken,
+		prevJumpToken,
+		currentChunk.length,
+		startIndex,
+		chunkSize,
+		currentChunkIndex,
+		nextChunk,
+		loadChunk,
+		running,
+	])
 
 	// Effect pro iteraci přes slova v chunked módu
 	useEffect(() => {
@@ -130,12 +206,14 @@ export function useChunkedWords({
 		hasEnded,
 	])
 
-	// Effect pro resetování hasEnded když running nebo loop změní
+	// Effect pro resetování hasEnded a prevTargetIndex když running změní
 	useEffect(() => {
-		if (running || loop) {
+		if (running) {
 			setHasEnded(false)
+			// Resetovat prevTargetIndex, aby forward/backward fungovaly po dalším zastavení
+			setPrevTargetIndex(undefined)
 		}
-	}, [running, loop])
+	}, [running])
 
 	const currentWord = currentChunk[wordIndexInChunk] ?? ""
 	const currentGlobalIndex =
@@ -145,5 +223,9 @@ export function useChunkedWords({
 		currentWord,
 		currentIndex: currentGlobalIndex,
 		hasEnded,
+		currentChunk,
+		nextChunk,
+		currentChunkIndex,
+		wordIndexInChunk,
 	}
 }

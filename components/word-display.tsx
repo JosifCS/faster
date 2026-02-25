@@ -29,6 +29,8 @@ type WordDisplayProps = {
 				count: number,
 			) => Promise<string[]>
 			onIndexChange?: (index: number) => void
+			currentWord?: string
+			currentIndex?: number
 	  }
 )
 
@@ -110,17 +112,20 @@ export function WordDisplay({
 		chunkSize = 500,
 		onChunkRequest,
 		onIndexChange,
+		currentWord: externalCurrentWord,
+		currentIndex: externalCurrentIndex,
 	} = isLegacyMode ? {} : rest
 
-	// Chunked mode
+	// Chunked mode - only call hook if external data not provided
 	const stableNoop = useCallback(async (): Promise<string[]> => [], [])
+	const shouldUseInternalChunkedMode = !isLegacyMode && !externalCurrentWord
 	const chunkedResult = useChunkedWords({
 		totalWords: totalWords ?? 0,
 		startIndex,
 		chunkSize,
 		onChunkRequest: onChunkRequest ?? stableNoop,
 		speed,
-		running: running && !isLegacyMode,
+		running: running && shouldUseInternalChunkedMode,
 		loop,
 	})
 
@@ -143,17 +148,25 @@ export function WordDisplay({
 	})
 
 	// Index change callback
-	const currentIndex = !isLegacyMode ? chunkedResult.currentIndex : 0
+	const currentIndex = !isLegacyMode
+		? (externalCurrentIndex ?? chunkedResult.currentIndex)
+		: 0
 	useEffect(() => {
-		if (!isLegacyMode && onIndexChange && currentIndex !== undefined) {
+		// Pouze volat callback pokud používáme interní hook (ne když dostáváme external data)
+		if (
+			!isLegacyMode &&
+			onIndexChange &&
+			currentIndex !== undefined &&
+			!externalCurrentIndex
+		) {
 			onIndexChange(currentIndex)
 		}
-	}, [currentIndex, isLegacyMode, onIndexChange])
+	}, [currentIndex, isLegacyMode, onIndexChange, externalCurrentIndex])
 
 	// Určení aktuálního slova
 	const currentWord = isLegacyMode
 		? legacyResult.currentWord
-		: chunkedResult.currentWord
+		: (externalCurrentWord ?? chunkedResult.currentWord)
 
 	if (!currentWord) {
 		return null
