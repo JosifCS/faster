@@ -1,98 +1,127 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { useState, useRef } from "react"
+import { useTranslations } from "next-intl"
+import { Button } from "@/components/ui/button"
+import { HugeiconsIcon } from "@hugeicons/react"
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { PageTitle } from "@/components/page-title";
-import { Add01Icon } from "@hugeicons/core-free-icons";
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog"
+import { PageTitle } from "@/components/page-title"
+import { Add01Icon } from "@hugeicons/core-free-icons"
+import { useIndexedDB } from "@/components/hooks"
 
-type LibraryPageTitleDialogProps = {
-  onCreate: (payload: { title: string; content: string }) => void;
-};
+type LibraryPageTitleDialogProps = {}
 
-export function LibraryPageTitleDialog({
-  onCreate,
-}: LibraryPageTitleDialogProps) {
-  const t = useTranslations("LibraryPageTitleDialog");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newContent, setNewContent] = useState("");
+export function LibraryPageTitleDialog({}: LibraryPageTitleDialogProps) {
+	const t = useTranslations("LibraryPageTitleDialog")
+	const { saveBook, isReady } = useIndexedDB()
+	const [isDialogOpen, setIsDialogOpen] = useState(false)
+	const [newTitle, setNewTitle] = useState("")
+	const [selectedFile, setSelectedFile] = useState<File | null>(null)
+	const [isLoading, setIsLoading] = useState(false)
+	const fileInputRef = useRef<HTMLInputElement>(null)
 
-  function handleCreate() {
-    const title = newTitle.trim();
-    const content = newContent.trim();
-    if (!title || !content) return;
+	async function handleCreate() {
+		const title = newTitle.trim()
+		if (!title || !selectedFile) return
 
-    onCreate({ title, content });
-    setIsDialogOpen(false);
-    setNewTitle("");
-    setNewContent("");
-  }
+		setIsLoading(true)
+		try {
+			const content = await selectedFile.text()
+			await saveBook({ name: title, content })
 
-  return (
-    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-      <PageTitle title={t("title")}>
-        <DialogTrigger asChild>
-          <Button>
-            <span className="inline-flex items-center gap-2">
-              <HugeiconsIcon icon={Add01Icon} strokeWidth={3} />
-              {t("add")}
-            </span>
-          </Button>
-        </DialogTrigger>
-      </PageTitle>
+			setIsDialogOpen(false)
+			setNewTitle("")
+			setSelectedFile(null)
+			if (fileInputRef.current) {
+				fileInputRef.current.value = ""
+			}
+		} catch (error) {
+			console.error("Error saving book:", error)
+		} finally {
+			setIsLoading(false)
+		}
+	}
 
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t("dialogTitle")}</DialogTitle>
-        </DialogHeader>
+	return (
+		<Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+			<PageTitle title={t("title")}>
+				<DialogTrigger asChild>
+					<Button>
+						<span className="inline-flex items-center gap-2">
+							<HugeiconsIcon icon={Add01Icon} strokeWidth={3} />
+							{t("add")}
+						</span>
+					</Button>
+				</DialogTrigger>
+			</PageTitle>
 
-        <div className="space-y-4">
-          <label className="block space-y-2">
-            <span className="text-sm text-foreground/80">
-              {t("dialogName")}
-            </span>
-            <input
-              value={newTitle}
-              onChange={(event) => setNewTitle(event.target.value)}
-              className="w-full rounded-xl border border-foreground/20 bg-background/70 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            />
-          </label>
-          <label className="block space-y-2">
-            <span className="text-sm text-foreground/80">
-              {t("dialogContent")}
-            </span>
-            <textarea
-              value={newContent}
-              onChange={(event) => setNewContent(event.target.value)}
-              rows={6}
-              className="w-full rounded-xl border border-foreground/20 bg-background/70 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            />
-          </label>
-        </div>
+			<DialogContent className="sm:max-w-lg">
+				<DialogHeader>
+					<DialogTitle>{t("dialogTitle")}</DialogTitle>
+				</DialogHeader>
 
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">{t("dialogCancel")}</Button>
-          </DialogClose>
-          <Button
-            onClick={handleCreate}
-            disabled={!newTitle.trim() || !newContent.trim()}
-          >
-            {t("dialogSave")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+				<div className="space-y-4">
+					<label className="block space-y-2">
+						<span className="text-sm text-foreground/80">
+							{t("dialogName")}
+						</span>
+						<input
+							value={newTitle}
+							onChange={(event) =>
+								setNewTitle(event.target.value)
+							}
+							className="w-full rounded-xl border border-foreground/20 bg-background/70 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+						/>
+					</label>
+					<label className="block space-y-2">
+						<span className="text-sm text-foreground/80">
+							{t("dialogContent")}
+						</span>
+						<input
+							ref={fileInputRef}
+							type="file"
+							accept=".txt"
+							onChange={(event) =>
+								setSelectedFile(event.target.files?.[0] || null)
+							}
+							className="w-full rounded-xl border border-foreground/20 bg-background/70 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 file:mr-2 file:rounded-md file:border-0 file:bg-primary/10 file:px-2 file:py-1 file:text-xs file:font-medium file:text-primary cursor-pointer"
+						/>
+						{selectedFile && (
+							<p className="text-xs text-foreground/60">
+								{selectedFile.name} (
+								{(selectedFile.size / 1024).toFixed(1)} KB)
+							</p>
+						)}
+					</label>
+				</div>
+
+				<DialogFooter>
+					<DialogClose asChild>
+						<Button variant="outline">{t("dialogCancel")}</Button>
+					</DialogClose>
+					<Button
+						onClick={handleCreate}
+						disabled={
+							!newTitle.trim() ||
+							!selectedFile ||
+							isLoading ||
+							!isReady
+						}
+					>
+						{isLoading
+							? t("dialogLoading") || "Ukládám..."
+							: t("dialogSave")}
+					</Button>
+				</DialogFooter>
+			</DialogContent>
+		</Dialog>
+	)
 }
