@@ -1,25 +1,53 @@
-import { getLibraryTextById } from "@/lib/library-texts"
-import { getTranslations } from "next-intl/server"
+"use client"
+
+import { useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { notFound } from "next/navigation"
 
 import { Player } from "@/components/player"
+import { useIndexedDB, type Book } from "@/components/hooks"
 
 type ReadPageProps = {
 	params: Promise<{ locale: string; id: string }>
 }
 
-export default async function Page({ params }: ReadPageProps) {
-	const { locale, id } = await params
-	const t = await getTranslations({ locale, namespace: "ReadPage" })
-	const text = getLibraryTextById(id)
+export default function Page({ params }: ReadPageProps) {
+	const t = useTranslations("ReadPage")
+	const { getBook, isReady } = useIndexedDB()
+	const [book, setBook] = useState<Book | null>(null)
+	const [bookId, setBookId] = useState<string | null>(null)
 
-	if (!text) return notFound()
+	useEffect(() => {
+		(async () => {
+			const { id } = await params
+			setBookId(id)
+		})()
+	}, [params])
+
+	useEffect(() => {
+		if (!isReady || !bookId) return
+
+		const loadBook = async () => {
+			const loadedBook = await getBook(bookId)
+			if (!loadedBook) {
+				notFound()
+				return
+			}
+			setBook(loadedBook)
+		}
+
+		loadBook()
+	}, [isReady, bookId, getBook])
+
+	if (!book) {
+		return null
+	}
 
 	return (
 		<div className="static-bg min-h-screen">
 			<main className="min-h-screen mx-auto max-w-5xl px-6 py-24 flex fle-col">
 				<section className="space-y-6 w-full self-center">
-					<Player backUrl={`/${id}`} totalWords={10000} />
+					<Player backUrl={`/${book.id}`} totalWords={book.totalWords} />
 				</section>
 			</main>
 		</div>

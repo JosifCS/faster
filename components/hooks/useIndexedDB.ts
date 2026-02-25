@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { openDB, DBSchema, IDBPDatabase } from "idb"
 
-interface Book {
+export interface Book {
 	id: string
 	name: string
 	totalWords: number
@@ -11,14 +11,14 @@ interface Book {
 	updatedAt: number
 }
 
-interface BookChunk {
+export interface BookChunk {
 	id: string
 	bookId: string
 	chunkIndex: number
 	words: string[]
 }
 
-interface UserSettings {
+export interface UserSettings {
 	id: "settings"
 	theme?: string
 	language?: string
