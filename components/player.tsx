@@ -116,6 +116,7 @@ export function Player({
 				<WordContext
 					index={chunkedData.currentIndex}
 					totalWords={totalWords}
+					speed={speed}
 					onChunkRequest={handleChunkRequest}
 					currentChunk={chunkedData.currentChunk}
 					nextChunk={chunkedData.nextChunk}

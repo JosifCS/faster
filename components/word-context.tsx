@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 interface WordContextProps {
 	index: number
 	totalWords: number
+	speed: number
 	onChunkRequest: (startIndex: number, count: number) => Promise<string[]>
 	currentChunk?: string[]
 	nextChunk?: string[]
@@ -14,6 +15,7 @@ interface WordContextProps {
 export function WordContext({
 	index,
 	totalWords,
+	speed,
 	onChunkRequest,
 	currentChunk,
 	nextChunk,
@@ -98,8 +100,11 @@ export function WordContext({
 			) : (
 				displayText
 			)}
-			<div className="text-sm font-semibold text-gray-300 whitespace-nowrap">
-				{index + 1} / {totalWords}
+			<div className="text-sm font-semibold text-gray-300 whitespace-nowrap flex items-center justify-between">
+				<span>
+					{index + 1} / {totalWords}
+				</span>
+				<span>Slov za minutu: {speed}</span>
 			</div>
 		</div>
 	)
