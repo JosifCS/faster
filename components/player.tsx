@@ -3,18 +3,22 @@
 import { WordDisplay } from "./word-display"
 import { PlayerControls } from "./player-controls"
 import { WordContext } from "./word-context"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "@/i18n/navigation"
 import { useChunkedWords } from "./hooks"
+import { useIndexedDB, type Book } from "./hooks"
 
 export function Player({
 	backUrl,
 	totalWords,
+	bookId,
 }: {
 	backUrl: string
 	totalWords: number
+	bookId: string
 }) {
 	const { push } = useRouter()
+	const { getBookChunks, updateBookReadPosition, isReady } = useIndexedDB()
 	const [play, setPlay] = useState(true)
 	const [speed, setSpeed] = useState(300)
 	const [index, setIndex] = useState(0)
@@ -61,15 +65,36 @@ export function Player({
 		setJumpToken((prev) => prev + 1)
 	}
 
-	async function handleChunkRequest(
-		startIndex: number,
-		count: number,
-	): Promise<string[]> {
-		await new Promise((resolve) => setTimeout(resolve, 1000))
-		return new Array(count)
-			.fill(0)
-			.map((_, i) => `Word ${startIndex + i + 1}`)
-	}
+	const handleChunkRequest = useCallback(
+		async (startIndex: number, count: number): Promise<string[]> => {
+			// Vyčkat, až bude databáze připravena
+			if (!isReady) {
+				console.warn("Database not ready yet");
+				return [];
+			}
+
+			// Vypočítej které chunky jsou potřeba (každý chunk má 500 slov)
+			const CHUNK_SIZE = 500
+			const startChunkIndex = Math.floor(startIndex / CHUNK_SIZE)
+			const endIndex = startIndex + count - 1
+			const endChunkIndex = Math.floor(endIndex / CHUNK_SIZE)
+
+			try {
+				const chunks = await getBookChunks(bookId, startChunkIndex, endChunkIndex)
+				
+				// Sloučit všechna slova z načtených chunků
+				const allWords = chunks.flatMap((chunk) => chunk.words)
+				
+				// Vrátit jen slova v požadovaném rozsahu
+				const offset = startIndex - startChunkIndex * CHUNK_SIZE
+				return allWords.slice(offset, offset + count)
+			} catch (error) {
+				console.error("Error loading chunks:", error)
+				return new Array(count).fill("ERROR")
+			}
+		},
+		[isReady, getBookChunks, bookId]
+	)
 
 	const chunkedData = useChunkedWords({
 		totalWords,
@@ -77,7 +102,7 @@ export function Player({
 		chunkSize: 500,
 		onChunkRequest: handleChunkRequest,
 		speed,
-		running: play,
+		running: play && isReady,
 		loop: false,
 		targetIndex: index,
 		jumpToken,
@@ -87,6 +112,8 @@ export function Player({
 	useEffect(() => {
 		if (!play) {
 			setIndex(chunkedData.currentIndex)
+			// Uložit pozici do databáze když se pauza
+			updateBookReadPosition(bookId, chunkedData.currentIndex)
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [play]) // Jen při změně play, ne při změně currentIndex

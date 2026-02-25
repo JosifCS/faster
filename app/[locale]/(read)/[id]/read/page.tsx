@@ -39,7 +39,7 @@ export default function Page({ params }: ReadPageProps) {
 		loadBook()
 	}, [isReady, bookId, getBook])
 
-	if (!book) {
+	if (!isReady || !book) {
 		return null
 	}
 
@@ -47,7 +47,7 @@ export default function Page({ params }: ReadPageProps) {
 		<div className="static-bg min-h-screen">
 			<main className="min-h-screen mx-auto max-w-5xl px-6 py-24 flex fle-col">
 				<section className="space-y-6 w-full self-center">
-					<Player backUrl={`/${book.id}`} totalWords={book.totalWords} />
+					<Player backUrl={`/${book.id}`} totalWords={book.totalWords} bookId={book.id} />
 				</section>
 			</main>
 		</div>
