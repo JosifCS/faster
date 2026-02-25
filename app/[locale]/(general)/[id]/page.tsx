@@ -15,9 +15,10 @@ type DetailPageProps = {
 
 export default function DetailPage({ params }: DetailPageProps) {
   const t = useTranslations("ReadDetailPage");
-  const { getBook, isReady } = useIndexedDB();
+  const { getBook, getBookChunks, isReady } = useIndexedDB();
   const [book, setBook] = useState<Book | null>(null);
   const [bookId, setBookId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string>("");
   const router = useRouter();
 
   useEffect(() => {
@@ -37,16 +38,44 @@ export default function DetailPage({ params }: DetailPageProps) {
         return;
       }
       setBook(loadedBook);
+      
+      // Načíst delší náhled (300 slov)
+      try {
+        const CHUNK_SIZE = 500;
+        let currentChunkIndex: number;
+        let positionInChunk: number;
+        
+        // Pokud je kniha dočtená (readPosition je index, takže >= totalWords - 1)
+        if (loadedBook.readPosition >= loadedBook.totalWords - 1) {
+          currentChunkIndex = 0;
+          positionInChunk = 0;
+        } else {
+          // Jinak zobraz aktuálně rozečtený chunk
+          currentChunkIndex = Math.floor(loadedBook.readPosition / CHUNK_SIZE);
+          positionInChunk = loadedBook.readPosition % CHUNK_SIZE;
+        }
+        
+        const chunks = await getBookChunks(bookId, currentChunkIndex, currentChunkIndex);
+        
+        if (chunks.length > 0 && chunks[0].words.length > 0) {
+          const previewWords = chunks[0].words.slice(positionInChunk, positionInChunk + 300);
+          setPreview(previewWords.join(' '));
+        }
+      } catch (error) {
+        console.error('Error loading preview:', error);
+      }
     };
 
     loadBook();
-  }, [isReady, bookId, getBook]);
+  }, [isReady, bookId, getBook, getBookChunks]);
 
   if (!book) {
     return null;
   }
 
-  const progressPercent = Math.round((book.readPosition / book.totalWords) * 100);
+  const progressPercent = book.readPosition >= book.totalWords - 1
+    ? 100 
+    : Math.round(((book.readPosition + 1) / book.totalWords) * 100);
   const ctaLabel =
     progressPercent >= 100
       ? t("cta.reread")
@@ -62,9 +91,19 @@ export default function DetailPage({ params }: DetailPageProps) {
         </Button>
       </PageTitle>
 
-      <p className="text-sm text-foreground/80">
-        {t("progress")}: {progressPercent}%
-      </p>
+      <div className="space-y-4">
+        <p className="text-sm text-foreground/80">
+          {t("progress")}: {progressPercent}%
+        </p>
+        
+        {preview && (
+          <div className="rounded-2xl border border-foreground/15 bg-background/40 p-6">
+            <p className="text-base text-foreground/90 leading-relaxed whitespace-pre-wrap">
+              {preview}
+            </p>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

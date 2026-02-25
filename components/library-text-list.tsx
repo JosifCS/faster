@@ -11,13 +11,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useIndexedDB, type Book } from "@/components/hooks";
 
+type BookWithPreview = Book & { preview?: string };
+
 type LibraryTextListProps = Record<string, never>;
 
 export function LibraryTextList({}: LibraryTextListProps) {
   const router = useRouter();
   const t = useTranslations("LibraryTextList");
-  const { getAllBooks, deleteBook, isReady } = useIndexedDB();
-  const [records, setRecords] = useState<Book[]>([]);
+  const { getAllBooks, deleteBook, getBookChunk, isReady } = useIndexedDB();
+  const [records, setRecords] = useState<BookWithPreview[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -27,7 +29,39 @@ export function LibraryTextList({}: LibraryTextListProps) {
       try {
         setIsLoading(true);
         const books = await getAllBooks();
-        setRecords(books);
+        
+        // Načíst náhled pro každou knihu
+        const booksWithPreviews = await Promise.all(
+          books.map(async (book) => {
+            try {
+              const CHUNK_SIZE = 500;
+              let currentChunkIndex: number;
+              let positionInChunk: number;
+              
+              // Pokud je kniha dočtená (readPosition je index, takže >= totalWords - 1)
+              if (book.readPosition >= book.totalWords - 1) {
+                currentChunkIndex = 0;
+                positionInChunk = 0;
+              } else {
+                // Jinak zobraz aktuálně rozečtený chunk
+                currentChunkIndex = Math.floor(book.readPosition / CHUNK_SIZE);
+                positionInChunk = book.readPosition % CHUNK_SIZE;
+              }
+              
+              const chunk = await getBookChunk(book.id, currentChunkIndex);
+              
+              if (chunk && chunk.words.length > 0) {
+                const previewWords = chunk.words.slice(positionInChunk, positionInChunk + 50);
+                return { ...book, preview: previewWords.join(' ') };
+              }
+            } catch (error) {
+              console.error(`Error loading preview for book ${book.id}:`, error);
+            }
+            return book;
+          })
+        );
+        
+        setRecords(booksWithPreviews);
       } catch (error) {
         console.error("Error loading books:", error);
       } finally {
@@ -36,7 +70,7 @@ export function LibraryTextList({}: LibraryTextListProps) {
     };
 
     loadBooks();
-  }, [isReady, getAllBooks]);
+  }, [isReady, getAllBooks, getBookChunk]);
 
   const handleDelete = async (id: string) => {
     try {
@@ -85,9 +119,14 @@ export function LibraryTextList({}: LibraryTextListProps) {
               {t("words")}: {record.totalWords}
             </span>
             <span>
-              {t("progress")}: {Math.round((record.readPosition / record.totalWords) * 100)}%
+              {t("progress")}: {record.readPosition >= record.totalWords - 1 ? 100 : Math.round(((record.readPosition + 1) / record.totalWords) * 100)}%
             </span>
           </div>
+          {record.preview && (
+            <p className="mt-3 text-sm text-foreground/60 line-clamp-3">
+              {record.preview}
+            </p>
+          )}
 
           <div className="absolute top-3 right-3">
             <DropdownMenu>

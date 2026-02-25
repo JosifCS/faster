@@ -19,10 +19,18 @@ export function Player({
 }) {
 	const { push } = useRouter()
 	const { getBookChunks, updateBookReadPosition, isReady } = useIndexedDB()
-	const [play, setPlay] = useState(true)
+	const [play, setPlay] = useState(false)
 	const [speed, setSpeed] = useState(300)
 	const [index, setIndex] = useState(0)
 	const [jumpToken, setJumpToken] = useState(0)
+	const [initialized, setInitialized] = useState(false)
+
+	// Počkat až bude databáze připravená před inicializací
+	useEffect(() => {
+		if (isReady && !initialized) {
+			setInitialized(true)
+		}
+	}, [isReady, initialized])
 
 	function handlePlay() {
 		setPlay(true)
@@ -67,9 +75,9 @@ export function Player({
 
 	const handleChunkRequest = useCallback(
 		async (startIndex: number, count: number): Promise<string[]> => {
-			// Vyčkat, až bude databáze připravena
-			if (!isReady) {
-				console.warn("Database not ready yet");
+			// Vyčkat, až bude databáze připravena a inicializována
+			if (!isReady || !initialized) {
+				console.warn("Database not ready yet or not initialized");
 				return [];
 			}
 
@@ -93,7 +101,7 @@ export function Player({
 				return new Array(count).fill("ERROR")
 			}
 		},
-		[isReady, getBookChunks, bookId]
+		[isReady, initialized, getBookChunks, bookId]
 	)
 
 	const chunkedData = useChunkedWords({
@@ -102,7 +110,7 @@ export function Player({
 		chunkSize: 500,
 		onChunkRequest: handleChunkRequest,
 		speed,
-		running: play && isReady,
+		running: play && isReady && initialized,
 		loop: false,
 		targetIndex: index,
 		jumpToken,
@@ -113,13 +121,19 @@ export function Player({
 		if (!play) {
 			setIndex(chunkedData.currentIndex)
 			// Uložit pozici do databáze když se pauza
-			updateBookReadPosition(bookId, chunkedData.currentIndex)
+			if (isReady) {
+				updateBookReadPosition(bookId, chunkedData.currentIndex)
+			}
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [play]) // Jen při změně play, ne při změně currentIndex
 
 	function handleIndexChange(newIndex: number) {
 		setIndex(newIndex)
+	}
+
+	if (!initialized) {
+		return null
 	}
 
 	return (
