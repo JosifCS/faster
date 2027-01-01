@@ -11,7 +11,7 @@ type WordDisplayProps = {
 	language?: WordDisplayLanguage
 	size?: WordDisplaySize
 	className?: string
-	/** Počet slov za minutu. Výchozí hodnota je READING_SPEED.DEFAULT. */
+	/** Words per minute. Defaults to READING_SPEED.DEFAULT. */
 	speed?: number
 	running?: boolean
 	loop?: boolean
@@ -80,7 +80,7 @@ function tokenizeWord(
 
 const sizeClasses: Record<WordDisplaySize, string> = {
 	default:
-		"w-screen text-8xl sm:text-9xl md:text-[10rem] lg:text-[12rem] font-bold",
+		"w-full text-8xl sm:text-9xl md:text-[10rem] lg:text-[12rem] font-bold",
 	small: "w-full text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold",
 }
 
@@ -152,7 +152,7 @@ export function WordDisplay({
 		? (externalCurrentIndex ?? chunkedResult.currentIndex)
 		: 0
 	useEffect(() => {
-		// Pouze volat callback pokud používáme interní hook (ne když dostáváme external data)
+		// Only call the callback when using the internal hook (not when receiving external data)
 		if (
 			!isLegacyMode &&
 			onIndexChange &&
@@ -163,7 +163,7 @@ export function WordDisplay({
 		}
 	}, [currentIndex, isLegacyMode, onIndexChange, externalCurrentIndex])
 
-	// Určení aktuálního slova
+	// Determine the current word
 	const currentWord = isLegacyMode
 		? legacyResult.currentWord
 		: (externalCurrentWord ?? chunkedResult.currentWord)
@@ -188,7 +188,7 @@ export function WordDisplay({
 	const after = currentWord.slice(highlightedToken.end)
 
 	return (
-		<div className={cn("relative", containerPaddingClasses[size])}>
+		<div className={cn("relative w-full", containerPaddingClasses[size])}>
 			<span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-foreground/25" />
 			<span className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-foreground/25" />
 

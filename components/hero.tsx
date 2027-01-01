@@ -10,8 +10,8 @@ type HeroProps = {
 
 export function Hero({ words, language }: HeroProps) {
 	return (
-		<section className="relative flex self-center items-center justify-center overflow-hidden">
-			<div className="relative z-10 flex flex-col items-center gap-6 px-4 text-center">
+		<section className="relative flex w-full items-center justify-center overflow-hidden">
+			<div className="relative z-10 flex w-full flex-col items-center gap-6 px-4 text-center">
 				<WordDisplay
 					running
 					loop
