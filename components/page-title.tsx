@@ -1,11 +1,12 @@
-import { cn } from "@/lib/utils";
-import { ReactNode } from "react";
+import { ReactNode } from "react"
+
+import { cn } from "@/lib/utils"
 
 type PageTitleProps = {
-  title: string;
-  children?: ReactNode;
-  className?: string;
-};
+  title: string
+  children?: ReactNode
+  className?: string
+}
 
 export function PageTitle({ title, children, className }: PageTitleProps) {
   return (
@@ -15,5 +16,5 @@ export function PageTitle({ title, children, className }: PageTitleProps) {
       </h1>
       {children ? <div className="shrink-0">{children}</div> : null}
     </div>
-  );
+  )
 }

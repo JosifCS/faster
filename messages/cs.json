@@ -1,69 +1,69 @@
 {
-	"Navbar": {
-		"language": {
-			"cs": "Čeština",
-			"en": "Angličtina"
-		}
-	},
-	"HomePage": {
-		"heroWords": [
-			"faster",
-			"rychlejší",
-			"čtení",
-			"vašich",
-			"knih",
-			"a",
-			"textů"
-		]
-	},
-	"LibraryPageTitleDialog": {
-		"title": "Moje knihovna",
-		"add": "Přidat nový text",
-		"dialogTitle": "Přidat nový text",
-		"dialogName": "Název",
-		"dialogContent": "Obsah",
-		"dialogCancel": "Zrušit",
-		"dialogSave": "Uložit",
-		"dialogLoading": "Ukládám..."
-	},
-	"LibraryTextList": {
-		"empty": "Zatím nemáte uložené žádné texty.",
-		"words": "Počet slov",
-		"progress": "Přečteno",
-		"delete": "Smazat"
-	},
-	"ReadDetailPage": {
-		"notFoundTitle": "Text nebyl nalezen",
-		"backToLibrary": "Zpět do knihovny",
-		"progress": "Přečteno",
-		"cta": {
-			"start": "Začít číst",
-			"continue": "Pokračovat ve čtení",
-			"reread": "Číst znovu"
-		}
-	},
-	"ReadPage": {
-		"title": "Čtení: {title}",
-		"documentId": "ID dokumentu",
-		"backToLibrary": "Zpět do knihovny",
-		"notFoundTitle": "Text nebyl nalezen"
-	},
-	"AboutPage": {
-		"title": "O projektu",
-		"description": "Rychlá sériová vizuální prezentace (RSVP) je metoda čtení, při které se slova zobrazují postupně na stejném místě. Díky tomu se omezí pohyb očí po řádcích a uživatel může číst plynuleji a rychleji.",
-		"storage": "Uživatel si může nahrát vlastní soubory typu TXT. Tyto soubory se ukládají lokálně v prohlížeči, takže je má pod kontrolou a může se k nim vracet a číst je rychleji než předtím."
-	},
-	"PlayerControls": {
-		"backward": "Posunout o 15s zpět",
-		"forward": "Posunout o 15s vpřed",
-		"play": "Zpustit přehrávání",
-		"stop": "Ukončit přehrávání",
-		"pause": "Pozastavit přehrávání",
-		"slowDown": "Zpomalit o 50 slov za minutu",
-		"speedUp": "Zrychlit o 50 slov za minutu"
-	},
-	"WordContext": {
-		"loading": "Načítání...",
-		"wordsPerMinute": "Slov za minutu"
-	}
+  "Navbar": {
+    "language": {
+      "cs": "Čeština",
+      "en": "Angličtina"
+    }
+  },
+  "HomePage": {
+    "heroWords": [
+      "faster",
+      "rychlejší",
+      "čtení",
+      "vašich",
+      "knih",
+      "a",
+      "textů"
+    ]
+  },
+  "LibraryPageTitleDialog": {
+    "title": "Moje knihovna",
+    "add": "Přidat nový text",
+    "dialogTitle": "Přidat nový text",
+    "dialogName": "Název",
+    "dialogContent": "Obsah",
+    "dialogCancel": "Zrušit",
+    "dialogSave": "Uložit",
+    "dialogLoading": "Ukládám..."
+  },
+  "LibraryTextList": {
+    "empty": "Zatím nemáte uložené žádné texty.",
+    "words": "Počet slov",
+    "progress": "Přečteno",
+    "delete": "Smazat"
+  },
+  "ReadDetailPage": {
+    "notFoundTitle": "Text nebyl nalezen",
+    "backToLibrary": "Zpět do knihovny",
+    "progress": "Přečteno",
+    "cta": {
+      "start": "Začít číst",
+      "continue": "Pokračovat ve čtení",
+      "reread": "Číst znovu"
+    }
+  },
+  "ReadPage": {
+    "title": "Čtení: {title}",
+    "documentId": "ID dokumentu",
+    "backToLibrary": "Zpět do knihovny",
+    "notFoundTitle": "Text nebyl nalezen"
+  },
+  "AboutPage": {
+    "title": "O projektu",
+    "description": "Rychlá sériová vizuální prezentace (RSVP) je metoda čtení, při které se slova zobrazují postupně na stejném místě. Díky tomu se omezí pohyb očí po řádcích a uživatel může číst plynuleji a rychleji.",
+    "storage": "Uživatel si může nahrát vlastní soubory typu TXT. Tyto soubory se ukládají lokálně v prohlížeči, takže je má pod kontrolou a může se k nim vracet a číst je rychleji než předtím."
+  },
+  "PlayerControls": {
+    "backward": "Posunout o 15s zpět",
+    "forward": "Posunout o 15s vpřed",
+    "play": "Zpustit přehrávání",
+    "stop": "Ukončit přehrávání",
+    "pause": "Pozastavit přehrávání",
+    "slowDown": "Zpomalit o 50 slov za minutu",
+    "speedUp": "Zrychlit o 50 slov za minutu"
+  },
+  "WordContext": {
+    "loading": "Načítání...",
+    "wordsPerMinute": "Slov za minutu"
+  }
 }

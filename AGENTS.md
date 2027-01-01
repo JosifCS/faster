@@ -14,16 +14,16 @@ Rules and project map for AI coding agents working in this repository.
 
 ### Tech Stack
 
-| Layer      | Technology                                    |
-| ---------- | --------------------------------------------- |
-| Framework  | Next.js 16 (App Router, Turbopack)            |
-| Language   | TypeScript 5 (strict mode)                    |
-| React      | React 19                                      |
-| Styling    | Tailwind CSS 4 + shadcn/ui (style `base-rhea`, Base UI primitives) |
-| i18n       | next-intl 4                                   |
-| Storage    | IndexedDB via `idb` 8                         |
-| Icons      | Hugeicons (`@hugeicons/react`)                |
-| Linting    | ESLint 9 + `eslint-config-next`               |
+| Layer     | Technology                                                         |
+| --------- | ------------------------------------------------------------------ |
+| Framework | Next.js 16 (App Router, Turbopack)                                 |
+| Language  | TypeScript 5 (strict mode)                                         |
+| React     | React 19                                                           |
+| Styling   | Tailwind CSS 4 + shadcn/ui (style `base-rhea`, Base UI primitives) |
+| i18n      | next-intl 4                                                        |
+| Storage   | IndexedDB via `idb` 8                                              |
+| Icons     | Hugeicons (`@hugeicons/react`)                                     |
+| Linting   | ESLint 9 + `eslint-config-next`                                    |
 
 ### Commands
 
@@ -127,9 +127,9 @@ next.config.ts                    # Wrapped with createNextIntlPlugin()
 
 `WordDisplay` (`components/word-display.tsx`) supports two mutually exclusive regimes via a discriminated union prop:
 
-| Regime    | Props                                        | Used by                          |
-| --------- | -------------------------------------------- | -------------------------------- |
-| `legacy`  | `words: string[]`                            | Hero, About page (short demos)   |
+| Regime    | Props                                        | Used by                            |
+| --------- | -------------------------------------------- | ---------------------------------- |
+| `legacy`  | `words: string[]`                            | Hero, About page (short demos)     |
 | `chunked` | `totalWords`, `onChunkRequest`, `startIndex` | Player (full books from IndexedDB) |
 
 - **`legacy`** iterates an in-memory array with `useLegacyWords`.
@@ -145,13 +145,13 @@ next.config.ts                    # Wrapped with createNextIntlPlugin()
 
 All magic numbers live in **`lib/constants.ts`**:
 
-| Constant       | Value                          | Purpose                          |
-| -------------- | ------------------------------ | -------------------------------- |
-| `CHUNK_SIZE`   | `500`                          | Words per IndexedDB chunk        |
-| `READING_SPEED`| `{ MIN: 50, MAX: 3000, DEFAULT: 300, STEP: 50 }` | WPM bounds and step |
-| `NAVIGATION`   | `{ SKIP_DURATION_SECONDS: 15 }`| Skip forward/backward duration   |
-| `PREVIEW`      | `{ SHORT: 50, LONG: 300 }`     | Preview word counts              |
-| `CONTEXT`      | `{ RANGE: 50, DISPLAY_RANGE: 30 }` | Context words around current position |
+| Constant        | Value                                            | Purpose                               |
+| --------------- | ------------------------------------------------ | ------------------------------------- |
+| `CHUNK_SIZE`    | `500`                                            | Words per IndexedDB chunk             |
+| `READING_SPEED` | `{ MIN: 50, MAX: 3000, DEFAULT: 300, STEP: 50 }` | WPM bounds and step                   |
+| `NAVIGATION`    | `{ SKIP_DURATION_SECONDS: 15 }`                  | Skip forward/backward duration        |
+| `PREVIEW`       | `{ SHORT: 50, LONG: 300 }`                       | Preview word counts                   |
+| `CONTEXT`       | `{ RANGE: 50, DISPLAY_RANGE: 30 }`               | Context words around current position |
 
 Import from `@/lib/utils` (which re-exports everything) or directly from `@/lib/constants`.
 
@@ -191,7 +191,7 @@ Import from `@/lib/utils` (which re-exports everything) or directly from `@/lib/
 ### File Conventions
 
 17. **Formatting:** all code must be formatted according to **Prettier** rules. Run `pnpm exec prettier --write .` before committing. A `.prettierrc` config should be present at the project root.
-18. **Indentation:** the codebase is being normalized to **tabs**. New and edited files should use tabs. (Some older files use spaces — feel free to convert when you touch them.)
+18. **Indentation:** spaces, per `.prettierrc` (`useTabs: false`). Prettier is installed as a devDependency; run `pnpm exec prettier --write .` before committing and `pnpm exec prettier --check .` must pass.
 19. **Line endings:** the repo currently has mixed CRLF/LF. Do not introduce changes that rewrite line endings repo-wide; let Git handle it.
 20. **`proxy.ts` is correct.** Next.js 16 renamed `middleware.ts` to `proxy.ts`. Do not rename it back. The file at the project root is the correct convention.
 21. **No `next/navigation` for links:** use `@/i18n/navigation` for `Link`, `useRouter`, `usePathname`. Only `notFound()` comes from `next/navigation`.

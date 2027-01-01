@@ -1,9 +1,9 @@
-import { Navbar } from "@/components/navbar";
+import { Navbar } from "@/components/navbar"
 
 export default async function Layout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
   return (
     <div className="animated-bg min-h-screen">
@@ -12,5 +12,5 @@ export default async function Layout({
         {children}
       </main>
     </div>
-  );
+  )
 }
