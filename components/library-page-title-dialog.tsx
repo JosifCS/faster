@@ -117,7 +117,7 @@ export function LibraryPageTitleDialog({}: LibraryPageTitleDialogProps) {
 						}
 					>
 						{isLoading
-							? t("dialogLoading") || "Ukládám..."
+							? t("dialogLoading")
 							: t("dialogSave")}
 					</Button>
 				</DialogFooter>

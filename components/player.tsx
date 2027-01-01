@@ -1,10 +1,11 @@
 "use client"
 
-import { WordDisplay } from "./word-display"
+import { WordDisplay, type WordDisplayLanguage } from "./word-display"
 import { PlayerControls } from "./player-controls"
 import { WordContext } from "./word-context"
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "@/i18n/navigation"
+import { useLocale } from "next-intl"
 import { useChunkedWords } from "./hooks"
 import { useIndexedDB } from "./hooks"
 import {
@@ -24,6 +25,7 @@ export function Player({
 	bookId: string
 }) {
 	const { push } = useRouter()
+	const locale = useLocale()
 	const { getBookChunks, updateBookReadPosition, isReady, getSettings, saveSettings, getBook } = useIndexedDB()
 	const [play, setPlay] = useState(false)
 	const [speed, setSpeed] = useState<number>(READING_SPEED.DEFAULT)
@@ -196,7 +198,7 @@ export function Player({
 				onChunkRequest={handleChunkRequest}
 				totalWords={totalWords}
 				running={play}
-				language={"cs"}
+				language={locale as WordDisplayLanguage}
 				size="small"
 				startIndex={startIndex}
 				onIndexChange={handleIndexChange}

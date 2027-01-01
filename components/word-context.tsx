@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { CONTEXT } from "@/lib/utils"
 
 interface WordContextProps {
@@ -22,6 +23,7 @@ export function WordContext({
 	nextChunk,
 	currentChunkStartIndex,
 }: WordContextProps) {
+	const t = useTranslations("WordContext")
 	const [contextWords, setContextWords] = useState<string[]>([])
 	const [loading, setLoading] = useState(true)
 
@@ -96,7 +98,7 @@ export function WordContext({
 	return (
 		<div className="space-y-2">
 			{loading ? (
-				<div className="text-sm text-gray-300">Načítání...</div>
+				<div className="text-sm text-gray-300">{t("loading")}</div>
 			) : (
 				displayText
 			)}
@@ -104,7 +106,9 @@ export function WordContext({
 				<span>
 					{index + 1} / {totalWords}
 				</span>
-				<span>Slov za minutu: {speed}</span>
+				<span>
+					{t("wordsPerMinute")}: {speed}
+				</span>
 			</div>
 		</div>
 	)

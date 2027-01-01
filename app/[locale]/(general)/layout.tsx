@@ -8,7 +8,7 @@ export default async function Layout({
   return (
     <div className="animated-bg min-h-screen">
       <Navbar />
-      <main className="min-h-screen mx-auto max-w-5xl px-6 py-24 flex fle-col">
+      <main className="min-h-screen mx-auto max-w-5xl px-6 py-24 flex flex-col">
         {children}
       </main>
     </div>

@@ -45,7 +45,7 @@ export default function Page({ params }: ReadPageProps) {
 
 	return (
 		<div className="static-bg min-h-screen">
-			<main className="min-h-screen mx-auto max-w-5xl px-6 py-24 flex fle-col">
+			<main className="min-h-screen mx-auto max-w-5xl px-6 py-24 flex flex-col">
 				<section className="space-y-6 w-full self-center">
 					<Player
 						backUrl={`/${book.id}`}

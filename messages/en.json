@@ -23,7 +23,8 @@
 		"dialogName": "Title",
 		"dialogContent": "Content",
 		"dialogCancel": "Cancel",
-		"dialogSave": "Save"
+		"dialogSave": "Save",
+		"dialogLoading": "Saving..."
 	},
 	"LibraryTextList": {
 		"empty": "You do not have any saved texts yet.",
@@ -50,7 +51,7 @@
 	"AboutPage": {
 		"title": "About",
 		"description": "Rapid Serial Visual Presentation (RSVP) is a reading method where words are shown one after another in the same position. This reduces eye movement across lines and helps users read more smoothly and faster.",
-		"storage": "Users can upload their own TXT and PDF files. These files are stored locally in the browser, so users keep control of their data and can return to read them faster than before."
+		"storage": "Users can upload their own TXT files. These files are stored locally in the browser, so users keep control of their data and can return to read them faster than before."
 	},
 	"PlayerControls": {
 		"backward": "Move back 15 seconds",
@@ -60,5 +61,9 @@
 		"pause": "Pause playback",
 		"slowDown": "Slow down by 50 words per minute",
 		"speedUp": "Speed up by 50 words per minute"
+	},
+	"WordContext": {
+		"loading": "Loading...",
+		"wordsPerMinute": "Words per minute"
 	}
 }
