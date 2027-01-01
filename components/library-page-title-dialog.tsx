@@ -53,14 +53,16 @@ export function LibraryPageTitleDialog({}: LibraryPageTitleDialogProps) {
 	return (
 		<Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
 			<PageTitle title={t("title")}>
-				<DialogTrigger asChild>
-					<Button>
-						<span className="inline-flex items-center gap-2">
-							<HugeiconsIcon icon={Add01Icon} strokeWidth={3} />
-							{t("add")}
-						</span>
-					</Button>
-				</DialogTrigger>
+				<DialogTrigger
+					render={
+						<Button>
+							<span className="inline-flex items-center gap-2">
+								<HugeiconsIcon icon={Add01Icon} strokeWidth={3} />
+								{t("add")}
+							</span>
+						</Button>
+					}
+				/>
 			</PageTitle>
 
 			<DialogContent className="sm:max-w-lg">
@@ -104,8 +106,8 @@ export function LibraryPageTitleDialog({}: LibraryPageTitleDialogProps) {
 				</div>
 
 				<DialogFooter>
-					<DialogClose asChild>
-						<Button variant="outline">{t("dialogCancel")}</Button>
+					<DialogClose render={<Button variant="outline" />}>
+						{t("dialogCancel")}
 					</DialogClose>
 					<Button
 						onClick={handleCreate}

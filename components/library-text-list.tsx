@@ -133,16 +133,18 @@ export function LibraryTextList({}: LibraryTextListProps) {
 
 					<div className="absolute top-3 right-3">
 						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<button
-									type="button"
-									aria-label={t("delete")}
-									className="rounded-md px-2 py-1 text-lg leading-none text-foreground/80 hover:bg-muted"
-									onClick={(event) => event.stopPropagation()}
-								>
-									⋯
-								</button>
-							</DropdownMenuTrigger>
+							<DropdownMenuTrigger
+								render={
+									<button
+										type="button"
+										aria-label={t("delete")}
+										className="rounded-md px-2 py-1 text-lg leading-none text-foreground/80 hover:bg-muted"
+										onClick={(event) => event.stopPropagation()}
+									>
+										⋯
+									</button>
+								}
+							/>
 							<DropdownMenuContent
 								align="end"
 								onClick={(event) => event.stopPropagation()}

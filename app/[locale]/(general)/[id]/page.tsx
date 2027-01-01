@@ -79,9 +79,7 @@ export default function DetailPage({ params }: DetailPageProps) {
 	return (
 		<section className="space-y-6 pt-16 md:pt-24 w-full">
 			<PageTitle title={book.name}>
-				<Button asChild>
-					<Link href={`/${book.id}/read`}>{ctaLabel}</Link>
-				</Button>
+				<Button render={<Link href={`/${book.id}/read`} />}>{ctaLabel}</Button>
 			</PageTitle>
 
 			<div className="space-y-4">

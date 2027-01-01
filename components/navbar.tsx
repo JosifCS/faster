@@ -45,10 +45,10 @@ export function Navbar() {
           {navLinks.map((link) => (
             <NavigationMenuItem key={link.href}>
               <NavigationMenuLink
-                asChild
+                render={<Link href={link.href} />}
                 className={cn(navigationMenuTriggerStyle(), "bg-transparent")}
               >
-                <Link href={link.href}>{link.label}</Link>
+                {link.label}
               </NavigationMenuLink>
             </NavigationMenuItem>
           ))}
@@ -64,15 +64,13 @@ export function Navbar() {
                 {routing.locales.map((availableLocale) => (
                   <DropdownMenuItem
                     key={availableLocale}
-                    asChild
+                    render={<Link href={pathname} locale={availableLocale} />}
                     className={cn(
                       availableLocale === locale ? "bg-muted/50" : undefined,
                     )}
                   >
-                    <Link href={pathname} locale={availableLocale}>
-                      {t(`Navbar.language.${availableLocale}`) ??
-                        availableLocale.toUpperCase()}
-                    </Link>
+                    {t(`Navbar.language.${availableLocale}`) ??
+                      availableLocale.toUpperCase()}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
