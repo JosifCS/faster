@@ -1,0 +1,9 @@
+# Project-local Vibe configuration.
+# Loaded only when this folder is trusted (see /trusted-folders).
+
+# Next.js dev server MCP endpoint (requires `pnpm run dev` to be running).
+# Exposed by experimental.mcpServer in next.config.ts at /_next/mcp.
+[[mcp_servers]]
+name = "nextjs"
+transport = "streamable-http"
+url = "http://localhost:3000/_next/mcp"
