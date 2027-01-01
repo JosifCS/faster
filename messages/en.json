@@ -24,13 +24,27 @@
     "dialogContent": "Content",
     "dialogCancel": "Cancel",
     "dialogSave": "Save",
-    "dialogLoading": "Saving..."
+    "dialogLoading": "Saving...",
+    "localFile": "Local file",
+    "gutenberg": "Gutenberg.org"
   },
   "LibraryTextList": {
     "empty": "You do not have any saved texts yet.",
     "words": "Word count",
     "progress": "Read",
     "delete": "Delete"
+  },
+  "Gutenberg": {
+    "title": "Gutenberg.org",
+    "subtitle": "Top 100 most downloaded eBooks in the last 30 days, source:",
+    "loadError": "The book list could not be loaded. Please try again later.",
+    "popular": "Popular",
+    "categories": "Main categories",
+    "add": "Add to library",
+    "adding": "Adding...",
+    "added": "In library",
+    "error": "Failed to add the book. Please try again.",
+    "downloads": "{count} downloads"
   },
   "ReadDetailPage": {
     "notFoundTitle": "Text not found",

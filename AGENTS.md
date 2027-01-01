@@ -45,6 +45,8 @@ Always run `pnpm run lint` and `pnpm run build` before considering a change comp
 app/
 ├── layout.tsx                    # Root layout: fonts (DM Sans, Geist Mono), <html lang>, dark mode
 ├── globals.css                   # Tailwind 4 theme + shadcn CSS variables
+├── api/
+│   └── gutenberg/book/route.ts   # Downloads Gutenberg book plain texts (proxy)  [route handler]
 └── [locale]/
     ├── layout.tsx                # Validates locale, setRequestLocale, NextIntlClientProvider
     ├── (general)/                # Route group: pages WITH navbar + animated background
@@ -52,6 +54,7 @@ app/
     │   ├── page.tsx              # Home — Hero with looping WordDisplay
     │   ├── about/page.tsx        # About — static text + legacy WordDisplay demo
     │   ├── library/page.tsx      # Library — list of saved books
+    │   ├── gutenberg/page.tsx    # Gutenberg.org — top 100 + external links, add to library
     │   └── [id]/page.tsx         # Book detail — progress, preview, CTA to read  [client]
     └── (read)/                   # Route group: distraction-free reading (no navbar)
         └── [id]/read/page.tsx    # Reading page — mounts <Player>               [client]
@@ -62,9 +65,10 @@ components/
 ├── hooks/
 │   ├── index.ts                  # Barrel: re-exports all hooks + Book type
 │   ├── useIndexedDB.ts           # IndexedDB access: books, chunks, settings + Book/BookChunk types
-│   ├── useChunkedWords.ts        # Word iteration over lazy-loaded 500-word chunks
+│   ├── useChunkedWords.ts        # Word iteration over lazy-loaded word chunks
 │   ├── useLegacyWords.ts         # Word iteration over a simple in-memory array
 │   └── useEndDetection.ts        # Fires onEnd when playback finishes (non-looping)
+├── gutenberg-list.tsx            # Gutenberg top-100 list with add-to-library    [client]
 ├── hero.tsx                      # Landing hero (server component wrapping WordDisplay)
 ├── navbar.tsx                    # Fixed header: logo, nav links, language switcher  [client]
 ├── player.tsx                    # Reading orchestrator: state, IndexedDB sync, chunk loading  [client]
@@ -83,6 +87,7 @@ i18n/
 
 lib/
 ├── constants.ts                  # CHUNK_SIZE, READING_SPEED, NAVIGATION, PREVIEW, CONTEXT
+├── gutenberg.ts                  # Gutenberg top-100 fetch/parse + book text download (server-only)
 ├── utils.ts                      # cn() (clsx + tailwind-merge); re-exports constants & book-utils
 └── book-utils.ts                 # calculateChunkPosition, calculateProgress, isBookCompleted,
                                   # getPreviewStartPosition, calculateWordsToSkip

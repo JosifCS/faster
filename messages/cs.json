@@ -24,13 +24,27 @@
     "dialogContent": "Obsah",
     "dialogCancel": "Zrušit",
     "dialogSave": "Uložit",
-    "dialogLoading": "Ukládám..."
+    "dialogLoading": "Ukládám...",
+    "localFile": "Místní soubor",
+    "gutenberg": "Gutenberg.org"
   },
   "LibraryTextList": {
     "empty": "Zatím nemáte uložené žádné texty.",
     "words": "Počet slov",
     "progress": "Přečteno",
     "delete": "Smazat"
+  },
+  "Gutenberg": {
+    "title": "Gutenberg.org",
+    "subtitle": "Top 100 nejstahovanějších e-knih za posledních 30 dní, zdroj:",
+    "loadError": "Seznam knih se nepodařilo načíst. Zkuste to prosím později.",
+    "popular": "Populární",
+    "categories": "Hlavní kategorie",
+    "add": "Přidat do knihovny",
+    "adding": "Přidávám...",
+    "added": "V knihovně",
+    "error": "Knihu se nepodařilo přidat. Zkuste to prosím znovu.",
+    "downloads": "Staženo {count}×"
   },
   "ReadDetailPage": {
     "notFoundTitle": "Text nebyl nalezen",

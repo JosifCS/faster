@@ -1,10 +1,16 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Add01Icon } from "@hugeicons/core-free-icons"
+import {
+  Add01Icon,
+  ArrowDown01Icon,
+  Books01Icon,
+  File01Icon,
+} from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useTranslations } from "next-intl"
 
+import { Link } from "@/i18n/navigation"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -13,8 +19,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { useIndexedDB } from "@/components/hooks"
 import { PageTitle } from "@/components/page-title"
 
@@ -54,16 +65,25 @@ export function LibraryPageTitleDialog({}: LibraryPageTitleDialogProps) {
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <PageTitle title={t("title")}>
-        <DialogTrigger
-          render={
-            <Button>
-              <span className="inline-flex items-center gap-2">
-                <HugeiconsIcon icon={Add01Icon} strokeWidth={3} />
-                {t("add")}
-              </span>
-            </Button>
-          }
-        />
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button />}>
+            <span className="inline-flex items-center gap-2">
+              <HugeiconsIcon icon={Add01Icon} strokeWidth={3} />
+              {t("add")}
+              <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2.5} />
+            </span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setIsDialogOpen(true)}>
+              <HugeiconsIcon icon={File01Icon} strokeWidth={2.5} />
+              {t("localFile")}
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/gutenberg" />}>
+              <HugeiconsIcon icon={Books01Icon} strokeWidth={2.5} />
+              {t("gutenberg")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </PageTitle>
 
       <DialogContent className="sm:max-w-lg">
